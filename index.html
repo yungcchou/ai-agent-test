@@ -1,0 +1,4248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>逢甲 AI 島｜人工智慧技術與應用學位學程 3D 互動微縮城市</title>
+<meta name="description" content="探索逢甲大學人工智慧技術與應用學位學程（AITA）3D 互動微縮黏土城市：12 座主題小島、50 項課程與實戰特色、15 位專任師資即時自我介紹、大一至研究生島民日常與即時參訪統計。" />
+<meta name="theme-color" content="#f5ede3" />
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/favicon.png" />
+<!-- Open Graph / Social Preview -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="逢甲 AI 島｜人工智慧技術與應用學位學程 3D 互動微縮城市" />
+<meta property="og:description" content="12 座六角黏土小島 × 15 位專任師資點選自介 × 大一至研究生島民實作、專題與獲獎日常！資料來源：逢甲大學人工智慧技術與應用學位學程（aita.fcu.edu.tw）。" />
+<meta property="og:image" content="/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="逢甲 AI 島｜逢甲大學人工智慧學位學程 3D 互動城市" />
+<meta name="twitter:description" content="探索 12 座 AI 主題島、點選 15 位專任教授聽取專業自介，看看大一到大四與研究生的實戰校園生活！" />
+<meta name="twitter:image" content="/og-preview.png" />
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+  :root {
+    --coral: #db6a41;
+    --coral-deep: #b9512d;
+    --ink: #211d1d;
+    --ink-soft: #544b47;
+    --cream: #fff8f4;
+    --yellow: #fcea8b;
+    --stone: #c5b5a7;
+    --green: #71806a;
+    --teal: #3e7c8c;
+    --glass: rgba(255, 249, 243, 0.84);
+    --glass-strong: rgba(255, 249, 243, 0.94);
+    --border: rgba(74, 42, 20, 0.12);
+    --shadow-sm: 0 2px 8px rgba(74, 42, 20, 0.08);
+    --shadow-md: 0 10px 28px rgba(74, 42, 20, 0.13), 0 2px 6px rgba(74, 42, 20, 0.08);
+    --shadow-lg: 0 20px 52px rgba(55, 32, 16, 0.18), 0 4px 14px rgba(55, 32, 16, 0.08);
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-num: Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: radial-gradient(circle at 50% 35%, #fffdf9 0%, #edddcf 100%);
+    user-select: none;
+  }
+
+  #stage {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    touch-action: none;
+  }
+  #stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+  #label-layer {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5;
+  }
+
+  /* Loading Screen */
+  #loading {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, #fffdf9 0%, #edddcf 100%);
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+    padding: 24px; text-align: center;
+  }
+  #loading.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .load-badge {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: linear-gradient(145deg, #ea7d54, #db6a41);
+    color: var(--cream); display: grid; place-items: center;
+    font-weight: 900; font-size: 24px; letter-spacing: 1px;
+    box-shadow: var(--shadow-md); margin-bottom: 18px;
+    animation: clayBob 1.5s ease-in-out infinite;
+  }
+  @keyframes clayBob {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-7px) scale(1.03); }
+  }
+  .load-title { font-size: 28px; font-weight: 800; letter-spacing: 1px; margin: 0 0 8px; }
+  .load-sub { font-size: 14px; color: var(--ink-soft); margin: 0 0 18px; }
+  .load-bar {
+    width: 220px; height: 7px; border-radius: 99px; background: rgba(74, 42, 20, 0.12);
+    overflow: hidden;
+  }
+  .load-bar-fill {
+    width: 35%; height: 100%; border-radius: 99px; background: var(--coral);
+    transition: width 0.25s ease;
+  }
+  #load-error {
+    display: none; margin-top: 18px; max-width: 440px; padding: 14px 16px;
+    border-radius: 14px; background: #fff0ec; border: 1.5px solid var(--coral);
+    color: #8b2b12; font-size: 13px; line-height: 1.55; text-align: left;
+  }
+
+  /* Common Interactive Controls */
+  button, .btn {
+    font-family: inherit; color: var(--ink);
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    min-height: 44px; padding: 0 13px;
+    border-radius: 9px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+  }
+  button:hover { background: var(--yellow); border-color: rgba(33, 29, 29, 0.18); }
+  button:active, button.active, button[aria-pressed="true"] {
+    background: var(--ink); color: var(--cream); border-color: var(--ink);
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--coral); outline-offset: 2px;
+  }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--cream); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--ink);
+    box-shadow: 0 2px 8px #4a2a1414;
+    cursor: pointer; min-height: 30px;
+    transition: background 0.15s, transform 0.12s, color 0.15s;
+  }
+  .chip:hover { background: var(--yellow); transform: translateY(-1px); }
+  .chip.coral { background: #fff0e9; border-color: rgba(219, 106, 65, 0.35); color: #9c3b19; }
+  .chip.coral:hover { background: var(--coral); color: var(--cream); }
+
+  .eyebrow {
+    font-family: var(--font-mono); font-weight: 700; font-size: 10px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--coral-deep);
+  }
+  .big-num {
+    font-family: var(--font-num); font-style: italic; font-weight: 700;
+  }
+
+  /* Top-left Brand & Toolbar */
+  #top-left {
+    position: fixed; top: 16px; left: 16px; z-index: 20;
+    display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+    pointer-events: none;
+  }
+  #top-left > * { pointer-events: auto; }
+  .brand-card {
+    background: var(--glass);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 12px 16px; box-shadow: var(--shadow-md);
+    display: flex; align-items: center; gap: 12px;
+    max-width: 340px;
+  }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(145deg, #ea7d54, #db6a41);
+    color: var(--cream); display: grid; place-items: center;
+    font-weight: 900; font-size: 15px; box-shadow: 0 3px 10px rgba(219, 106, 65, 0.32);
+  }
+  .brand-text h1 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.2; }
+  .brand-text .sub { font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; }
+  .toolbar-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .toolbar-row button {
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 0 12px;
+  }
+
+  /* Left Detail Card */
+  #detail-card {
+    position: fixed; top: 150px; left: 16px; bottom: 86px; width: 340px; z-index: 25;
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border); border-radius: 22px;
+    box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateX(-390px); opacity: 0; pointer-events: none;
+    transition: transform 0.32s cubic-bezier(.22,1,.36,1), opacity 0.25s ease;
+  }
+  #detail-card.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .sheet-handle {
+    display: none; width: 100%; padding: 10px 0 4px; cursor: grab;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sheet-handle::before {
+    content: ""; width: 42px; height: 5px; border-radius: 99px; background: rgba(33, 29, 29, 0.22);
+  }
+  .card-head {
+    padding: 14px 16px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    flex-shrink: 0;
+  }
+  .card-head-title { margin: 3px 0 0; font-size: 18px; font-weight: 800; line-height: 1.25; }
+  .card-close {
+    min-height: 36px; width: 36px; padding: 0; border-radius: 10px; flex-shrink: 0;
+    font-size: 16px;
+  }
+  .card-body {
+    padding: 14px 16px 18px; overflow-y: auto; flex: 1;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card-body p { font-size: 13.5px; line-height: 1.65; margin: 0 0 12px; color: #362e2a; }
+
+  .thumb-row {
+    display: flex; gap: 12px; align-items: center; margin-bottom: 14px;
+  }
+  .thumb-box {
+    width: 112px; height: 112px; border-radius: 16px; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 35%, #fffdf9, #eedfd1);
+    border: 1px solid var(--border); overflow: hidden;
+    display: grid; place-items: center; box-shadow: inset 0 1px 4px rgba(74,42,20,0.08);
+  }
+  .thumb-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 14px;
+  }
+  .kpi-tile {
+    background: var(--cream); border: 1px solid var(--border); border-radius: 13px;
+    padding: 9px 8px; text-align: center; box-shadow: var(--shadow-sm);
+  }
+  .kpi-tile .val {
+    font-family: var(--font-num); font-style: italic; font-weight: 700;
+    font-size: 20px; color: var(--coral-deep); line-height: 1.1;
+  }
+  .kpi-tile .lbl { font-size: 10.5px; color: var(--ink-soft); margin-top: 4px; line-height: 1.25; }
+
+  .timeline {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0;
+  }
+  .tl-step {
+    padding: 7px 6px; border-radius: 10px; font-size: 11px; text-align: center;
+    background: rgba(197, 181, 167, 0.22); color: var(--ink-soft); font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .tl-step.on {
+    background: var(--ink); color: var(--yellow); border-color: var(--ink);
+  }
+
+  .fact-list { margin: 0 0 14px; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #3d3430; }
+  .fact-list li { margin-bottom: 5px; }
+
+  .item-mini-btn {
+    width: 100%; justify-content: flex-start; text-align: left;
+    min-height: 44px; padding: 8px 11px; margin-bottom: 7px;
+    background: var(--cream); border-radius: 12px; font-weight: 600;
+  }
+  .item-num {
+    width: 22px; height: 22px; border-radius: 99px; flex-shrink: 0;
+    background: var(--coral); color: var(--cream);
+    font-size: 11px; font-weight: 800; display: grid; place-items: center;
+  }
+
+  .teacher-speech {
+    position: relative; background: #fffdf8; border: 1.5px solid rgba(219, 106, 65, 0.35);
+    border-radius: 16px; padding: 12px 14px; margin: 10px 0 14px;
+    font-size: 13.5px; line-height: 1.65; color: var(--ink);
+    box-shadow: 0 4px 14px rgba(219, 106, 65, 0.08);
+  }
+  .teacher-speech::before {
+    content: "“"; position: absolute; top: -6px; left: 10px;
+    font-family: Georgia, serif; font-size: 32px; color: var(--coral); opacity: 0.45;
+  }
+  .section-title {
+    margin: 14px 0 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+  /* Right Sidebar */
+  #sidebar {
+    position: fixed; top: 16px; right: 16px; bottom: 86px; width: 318px; z-index: 24;
+    background: var(--glass);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 22px;
+    box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: transform 0.3s cubic-bezier(.22,1,.36,1), opacity 0.24s ease;
+  }
+  #sidebar.closed { transform: translateX(360px); opacity: 0; pointer-events: none; }
+  .sb-top { padding: 12px 14px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .sb-search {
+    width: 100%; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--cream); padding: 0 12px; font-family: inherit; font-size: 13px; color: var(--ink);
+    margin-bottom: 9px;
+  }
+  .sb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sb-tabs button { min-height: 36px; font-size: 12px; padding: 0 6px; border-radius: 9px; }
+  .sb-list {
+    flex: 1; overflow-y: auto; padding: 10px 12px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sb-island {
+    background: rgba(255, 248, 244, 0.72); border: 1px solid var(--border);
+    border-radius: 13px; margin-bottom: 8px; overflow: hidden;
+  }
+  .sb-island summary {
+    list-style: none; padding: 10px 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 700; font-size: 13.5px; min-height: 44px;
+  }
+  .sb-island summary::-webkit-details-marker { display: none; }
+  .sb-island summary:hover { background: rgba(252, 234, 139, 0.45); }
+  .sb-island-body { padding: 2px 10px 10px; }
+  .sb-dot { width: 10px; height: 10px; border-radius: 99px; flex-shrink: 0; display: inline-block; }
+
+  /* Bottom HUD Pill Bar */
+  #hud-bar {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 26;
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border); border-radius: 22px;
+    padding: 7px 12px; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px);
+  }
+  .hud-clock {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 8px; min-width: 78px;
+  }
+  .hud-clock .time {
+    font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 18px; line-height: 1;
+  }
+  .hud-clock .slot { font-size: 10px; color: var(--coral-deep); font-weight: 700; margin-top: 3px; white-space: nowrap; }
+  .hud-sep { width: 1px; height: 34px; background: var(--border); flex-shrink: 0; }
+  .hud-group { display: flex; align-items: center; gap: 5px; }
+  .hud-time-btn {
+    min-height: 44px; min-width: 44px; padding: 4px 8px; flex-direction: column; gap: 1px;
+    font-size: 11px; border-radius: 11px;
+  }
+  .hud-toggle {
+    min-height: 46px; min-width: 50px; padding: 4px 7px;
+    flex-direction: column; gap: 2px; font-size: 10.5px; border-radius: 11px; line-height: 1.1;
+  }
+  .hud-toggle .ico { font-size: 15px; line-height: 1; }
+  #mobile-hud-btn {
+    display: none; position: fixed; bottom: 16px; right: 16px; z-index: 28;
+    border-radius: 999px; padding: 0 16px; box-shadow: var(--shadow-lg);
+  }
+
+  /* Flow Legend */
+  #flow-legend {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 22;
+    background: var(--glass-strong); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 14px; box-shadow: var(--shadow-md);
+    display: none; align-items: center; gap: 14px; font-size: 11.5px; font-weight: 600;
+  }
+  #flow-legend.show { display: flex; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-line { width: 22px; height: 3px; border-radius: 2px; background: var(--coral); }
+  .leg-line.dashed { background: repeating-linear-gradient(90deg, var(--coral) 0 7px, transparent 7px 11px); }
+  .leg-line.dotted { background: repeating-linear-gradient(90deg, var(--coral) 0 3px, transparent 3px 7px); }
+
+  /* City Live Log Panel (Top-Right) */
+  #city-log {
+    position: fixed; top: 16px; right: 348px; width: 296px; max-height: 290px; z-index: 23;
+    background: var(--glass-strong); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  #city-log.open { display: flex; }
+  .log-head {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: #2b7a4b;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 99px; background: #2eb866;
+    box-shadow: 0 0 0 0 rgba(46, 184, 102, 0.6);
+    animation: pulseLive 1.8s infinite;
+  }
+  @keyframes pulseLive {
+    0% { box-shadow: 0 0 0 0 rgba(46, 184, 102, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(46, 184, 102, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(46, 184, 102, 0); }
+  }
+  .log-filter {
+    width: 100%; padding: 6px 10px; border: none; border-bottom: 1px solid var(--border);
+    background: rgba(255,248,244,0.7); font-family: inherit; font-size: 12px; color: var(--ink);
+  }
+  .log-entries {
+    overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    font-size: 12px;
+  }
+  .log-entry {
+    background: var(--cream); border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 9px; line-height: 1.45; cursor: pointer;
+  }
+  .log-entry:hover { background: var(--yellow); }
+  .log-meta { font-family: var(--font-mono); font-size: 10px; color: var(--coral-deep); margin-bottom: 2px; }
+
+  /* 3D CSS2D Labels */
+  .lbl-island {
+    pointer-events: auto; cursor: pointer; z-index: 4;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(255, 248, 244, 0.92); color: var(--ink);
+    border: 1.5px solid rgba(74, 42, 20, 0.16);
+    box-shadow: 0 3px 12px rgba(55, 32, 16, 0.16);
+    font-size: 12px; font-weight: 800; white-space: nowrap;
+    transition: background 0.2s, color 0.2s, opacity 0.2s, transform 0.18s;
+  }
+  .lbl-island:hover { background: var(--yellow); transform: translateY(-2px); z-index: 12; }
+  .lbl-island.selected { background: var(--ink); color: var(--cream); border-color: var(--ink); z-index: 11; }
+  .lbl-island.dimmed { opacity: 0.42; }
+  .lbl-island .num {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 800;
+    color: var(--coral); background: rgba(219, 106, 65, 0.14);
+    padding: 1px 5px; border-radius: 99px;
+  }
+  .lbl-island.selected .num { background: var(--coral); color: var(--cream); }
+  .lbl-island.compact .txt { display: none; }
+
+  .lbl-pin {
+    pointer-events: auto; cursor: pointer; z-index: 9;
+    width: 24px; height: 24px; border-radius: 99px;
+    background: var(--coral); color: var(--cream);
+    border: 2px solid var(--cream);
+    box-shadow: 0 3px 10px rgba(33, 29, 29, 0.28);
+    display: grid; place-items: center; font-size: 11px; font-weight: 800;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .lbl-pin:hover, .lbl-pin.selected { background: var(--ink); color: var(--yellow); transform: scale(1.18); z-index: 16; }
+
+  /* Always-Visible Teacher Nameplates */
+  .lbl-teacher {
+    pointer-events: auto; cursor: pointer; z-index: 7;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 250, 240, 0.96), rgba(255, 238, 224, 0.95));
+    color: var(--ink);
+    border: 1.5px solid var(--coral);
+    box-shadow: 0 3px 10px rgba(185, 81, 45, 0.24);
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+    transition: transform 0.16s, background 0.16s, opacity 0.2s;
+  }
+  .lbl-teacher:hover, .lbl-teacher.selected {
+    background: var(--ink); color: var(--yellow); border-color: var(--yellow);
+    transform: translateY(-2px) scale(1.06);
+    z-index: 20;
+  }
+  .lbl-teacher .role-dot { font-size: 11px; }
+  .lbl-teacher.compact .t-title { display: none; }
+
+  .lbl-speech {
+    pointer-events: none; z-index: 18;
+    max-width: 220px; padding: 7px 11px; border-radius: 14px;
+    background: var(--ink); color: var(--cream);
+    font-size: 11.5px; font-weight: 600; line-height: 1.4;
+    box-shadow: 0 6px 18px rgba(33,29,29,0.28);
+    white-space: normal; text-align: center;
+  }
+
+  .lbl-walker {
+    pointer-events: auto; cursor: pointer; z-index: 2;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(33, 29, 29, 0.86); color: var(--cream);
+    font-size: 10.5px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  /* Modal Backdrop & Dialog (Help + Analytics) */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(33, 29, 29, 0.42);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 24px; padding: 22px 24px; box-shadow: var(--shadow-lg);
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .modal-head h2 { margin: 4px 0 0; font-size: 20px; font-weight: 800; }
+  .guide-steps { display: grid; gap: 10px; margin: 14px 0 18px; }
+  .guide-step {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px;
+  }
+  .guide-step .num {
+    width: 28px; height: 28px; border-radius: 99px; flex-shrink: 0;
+    background: var(--coral); color: var(--cream); font-weight: 800;
+    display: grid; place-items: center; font-size: 13px;
+  }
+  .guide-step h3 { margin: 0 0 3px; font-size: 14px; }
+  .guide-step p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+  .modal-actions {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .btn-primary { background: var(--coral); color: var(--cream); border-color: var(--coral); }
+  .btn-primary:hover { background: var(--ink); color: var(--yellow); border-color: var(--ink); }
+
+  /* Analytics Chart & Table */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0 16px;
+  }
+  .stat-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 13px 14px; box-shadow: var(--shadow-sm);
+  }
+  .stat-card .val {
+    font-family: var(--font-num); font-style: italic; font-weight: 700;
+    font-size: 26px; color: var(--coral-deep); line-height: 1.15; margin-top: 4px;
+  }
+  .stat-card .sub { font-size: 11px; color: var(--ink-soft); margin-top: 3px; }
+  .daily-chart {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .bars-wrap {
+    display: flex; align-items: flex-end; gap: 5px; height: 124px;
+    padding-top: 16px; border-bottom: 1px solid var(--border);
+  }
+  .bar-col {
+    flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end;
+    min-width: 0;
+  }
+  .bar-val { font-size: 9.5px; font-family: var(--font-mono); color: var(--ink-soft); margin-bottom: 3px; }
+  .bar-fill {
+    width: 100%; max-width: 24px; border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, #ea7d54, #db6a41);
+    min-height: 3px; transition: height 0.3s ease;
+  }
+  .bar-lbl { font-size: 9px; font-family: var(--font-mono); color: var(--ink-soft); margin-top: 5px; }
+  .daily-table {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+  }
+  .daily-table th, .daily-table td {
+    padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left;
+  }
+  .daily-table th { font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); text-transform: uppercase; }
+  .source-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: #eaf7ef; color: #1e6b3d; border: 1px solid rgba(46, 184, 102, 0.35);
+  }
+  .source-badge.local {
+    background: #fff5e6; color: #9a5514; border-color: rgba(219, 106, 65, 0.35);
+  }
+
+  /* Mobile Layout (<= 800px) */
+  @media (max-width: 800px) {
+    #top-left { top: 10px; left: 10px; gap: 8px; }
+    .brand-card { padding: 9px 12px; border-radius: 15px; max-width: 235px; }
+    .brand-logo { width: 34px; height: 34px; font-size: 13px; }
+    .brand-text h1 { font-size: 15px; }
+    .brand-text .sub { font-size: 10.5px; }
+    .toolbar-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .toolbar-row button { min-height: 40px; font-size: 12px; padding: 0 11px; }
+
+    /* Bottom Sheets */
+    #sidebar, #detail-card {
+      top: auto; left: 0; right: 0; bottom: 0; width: 100%;
+      border-radius: 22px 22px 0 0; border-bottom: none;
+      transform: translateY(105%);
+    }
+    #sidebar { height: 52vh; }
+    #sidebar:not(.closed) { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    #sidebar.closed { transform: translateY(105%); }
+    #detail-card { height: 34vh; }
+    #detail-card.open { transform: translateY(0); }
+    #sidebar.expanded, #detail-card.expanded { height: 88vh; }
+    .sheet-handle { display: flex; }
+
+    /* HUD Drawer on Mobile */
+    #mobile-hud-btn { display: inline-flex; }
+    #hud-bar {
+      bottom: 68px; left: 12px; right: 12px; transform: none; max-width: none;
+      flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px;
+      display: none;
+    }
+    #hud-bar.mobile-open { display: flex; }
+    .hud-sep { display: none; }
+
+    #city-log {
+      top: 10px; right: 10px; left: auto; width: calc(100vw - 140px); max-width: 280px;
+      max-height: 220px;
+    }
+    #flow-legend {
+      bottom: 68px; font-size: 10.5px; gap: 8px; padding: 5px 10px; max-width: 92vw; flex-wrap: wrap; justify-content: center;
+    }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading">
+  <div class="load-badge">AI</div>
+  <h2 class="load-title" data-en="FCU AI Island">逢甲 AI 島</h2>
+  <p class="load-sub" id="load-status" data-en="Assembling the miniature AI campus...">正在組合逢甲 AI 學程微縮城市…</p>
+  <div class="load-bar"><div class="load-bar-fill" id="load-fill"></div></div>
+  <div id="load-error"></div>
+</div>
+
+<!-- 3D Viewport & CSS2D Labels -->
+<div id="stage"></div>
+<div id="label-layer"></div>
+
+<!-- Top-Left Brand + Toolbar -->
+<div id="top-left">
+  <div class="brand-card">
+    <div class="brand-logo">AITA</div>
+    <div class="brand-text">
+      <h1 data-en="FCU AI Island">逢甲 AI 島</h1>
+      <div class="sub" data-en="AI Tech & App · Interactive 3D Campus">人工智慧學位學程 · 3D 互動微縮城市</div>
+    </div>
+  </div>
+  <div class="toolbar-row">
+    <button id="btn-overview" title="全景視角"><span>🏝️</span><span data-en="Overview">全景</span></button>
+    <button id="btn-sidebar" title="開啟清單" aria-pressed="true"><span>📋</span><span data-en="Directory">清單</span></button>
+    <button id="btn-help" title="操作說明與參訪紀錄"><span>❓</span><span data-en="Guide">說明</span></button>
+    <button id="btn-lang" title="切換語言"><span>🌐</span><span id="lang-label">EN</span></button>
+  </div>
+</div>
+
+<!-- Left Detail Card -->
+<aside id="detail-card" aria-label="詳細資訊">
+  <div class="sheet-handle" data-sheet="detail-card"></div>
+  <div class="card-head">
+    <div>
+      <div class="eyebrow" id="card-eyebrow">ISLAND</div>
+      <h2 class="card-head-title" id="card-title">標題</h2>
+    </div>
+    <button class="card-close" id="card-close" aria-label="關閉">✕</button>
+  </div>
+  <div class="card-body" id="card-body"></div>
+</aside>
+
+<!-- Right Sidebar -->
+<aside id="sidebar" aria-label="主題與師資清單">
+  <div class="sheet-handle" data-sheet="sidebar"></div>
+  <div class="sb-top">
+    <input type="search" id="sb-search" class="sb-search" placeholder="搜尋島嶼、課程、專題或老師…" data-en-placeholder="Search islands, courses, faculty..." />
+    <div class="sb-tabs">
+      <button id="tab-islands" class="active" data-en="Islands">主題島</button>
+      <button id="tab-teachers" data-en="Faculty">師資 (15)</button>
+      <button id="tab-flows" data-en="Citizens">島民協作</button>
+    </div>
+  </div>
+  <div class="sb-list" id="sb-list"></div>
+</aside>
+
+<!-- Top-Right City Live Log -->
+<section id="city-log" aria-label="城市日誌">
+  <div class="log-head">
+    <strong style="font-size:13px;" data-en="Campus Live Log">城市日誌</strong>
+    <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+  </div>
+  <select id="log-filter" class="log-filter">
+    <option value="all">全部島民動態</option>
+  </select>
+  <div class="log-entries" id="log-entries"></div>
+</section>
+
+<!-- Flow Legend -->
+<div id="flow-legend">
+  <span class="leg-item"><span class="leg-line"></span><span data-en="Official Curriculum">核心課綱／實習</span></span>
+  <span class="leg-item"><span class="leg-line dashed"></span><span data-en="Interdisciplinary">跨域專題／社團</span></span>
+  <span class="leg-item"><span class="leg-line dotted"></span><span data-en="Campus Life">生活休閒／交流</span></span>
+</div>
+
+<!-- Mobile HUD Trigger -->
+<button id="mobile-hud-btn"><span>◷</span><span data-en="Time & Tools">時間</span></button>
+
+<!-- Bottom HUD Pill Bar -->
+<div id="hud-bar" role="toolbar" aria-label="時間與顯示控制">
+  <div class="hud-clock">
+    <div class="time" id="hud-time">10:00</div>
+    <div class="slot" id="hud-slot">晨間核心課</div>
+  </div>
+  <div class="hud-group">
+    <button class="hud-time-btn" data-jump="360"><span>🌅</span><span>06</span></button>
+    <button class="hud-time-btn active" data-jump="720"><span>☀️</span><span>12</span></button>
+    <button class="hud-time-btn" data-jump="1080"><span>🌇</span><span>18</span></button>
+    <button class="hud-time-btn" data-jump="1260"><span>🌙</span><span>21</span></button>
+  </div>
+  <div class="hud-sep"></div>
+  <div class="hud-group">
+    <button class="hud-toggle" id="tog-names" aria-pressed="false"><span class="ico">🏷️</span><span data-en="Tags">名牌</span></button>
+    <button class="hud-toggle active" id="tog-carry" aria-pressed="true"><span class="ico">🎒</span><span data-en="Carry">搬運</span></button>
+    <button class="hud-toggle" id="tog-flows" aria-pressed="false"><span class="ico">〰️</span><span data-en="Flows">協作線</span></button>
+    <button class="hud-toggle" id="tog-pause" aria-pressed="false"><span class="ico">⏸️</span><span data-en="Pause">暫停</span></button>
+    <button class="hud-toggle" id="tog-bird" aria-pressed="false"><span class="ico">🦅</span><span data-en="Aerial">鳥瞰</span></button>
+    <button class="hud-toggle" id="tog-log" aria-pressed="false"><span class="ico">📜</span><span data-en="Log">日誌</span></button>
+  </div>
+</div>
+
+<!-- Help / Onboarding Modal -->
+<div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">WELCOME TO FCU AITA ISLAND</div>
+        <h2 id="help-title" data-en="Explore FCU AI Island in 3 Steps">3 步驟探索逢甲 AI 島</h2>
+      </div>
+      <button class="card-close" id="help-close" aria-label="關閉">✕</button>
+    </div>
+    <div class="guide-steps">
+      <div class="guide-step">
+        <div class="num">1</div>
+        <div>
+          <h3 data-en="Explore 12 AI Islands & 50 Programs">探索 12 座 AI 主題島與 50 項特色</h3>
+          <p data-en="Click any hexagonal island or building to inspect courses, labs, internships, and awards. Drag to orbit on desktop; use 1 finger to pan and 2 fingers to rotate/zoom on mobile.">點擊任意六角小島或微縮建物查看課程、實作專題與獲獎成果。桌機左鍵旋轉、滾輪縮放（方向鍵旋轉、Esc 關閉）；<strong>手機支援單指平移、雙指旋轉與縮放</strong>。</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="num">2</div>
+        <div>
+          <h3 data-en="Tap Any Professor for Self-Intro">點選 15 位專任師資聽取專業介紹</h3>
+          <p data-en="Every professor wears a floating nameplate above their head. Click any professor or their nameplate to fly over and hear their specialty introduction.">島上 15 位逢甲 AI 學程專任教授頭上皆標示名牌，點選老師或名牌即可飛近互動並查看老師親自介紹研究專長。</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="num">3</div>
+        <div>
+          <h3 data-en="Watch Students & Day-Night Cycle">觀察大一至研究生島民與日夜脈動</h3>
+          <p data-en="Freshmen through grad students walk across bridges learning, coding, building projects, competing, and relaxing. Switch Dawn/Noon/Dusk/Night or open Flows & Live Log below.">島民為大一至大四與碩士班研究生，會穿梭小橋上課、做專題、比競賽與休閒交流。下方工具列可切換日夜時段、協作線與即時城市日誌。</p>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--ink-soft);margin:0;">
+      資料來源：<a href="https://aita.fcu.edu.tw/" target="_blank" rel="noopener" style="color:var(--coral-deep);font-weight:700;">逢甲大學人工智慧技術與應用學位學程 (aita.fcu.edu.tw)</a>
+    </p>
+    <div class="modal-actions">
+      <button id="btn-open-analytics" class="btn"><span>📊</span><span data-en="Visitor Records">參訪紀錄</span></button>
+      <button id="help-ok" class="btn-primary" data-en="Start Exploring">開始探索</button>
+    </div>
+  </div>
+</div>
+
+<!-- Visitor Analytics Modal (Upstash Redis via Vercel API) -->
+<div class="modal-backdrop" id="analytics-modal" role="dialog" aria-modal="true" aria-labelledby="analytics-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">VERCEL × UPSTASH ANALYTICS</div>
+        <h2 id="analytics-title" data-en="Visitor Analytics & Daily Log">逢甲 AI 島・參訪紀錄</h2>
+      </div>
+      <button class="card-close" id="analytics-close" aria-label="關閉">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <span id="analytics-source" class="source-badge">⏳ 載入中…</span>
+      <button id="analytics-refresh" style="min-height:34px;font-size:12px;padding:0 10px;">🔄 <span data-en="Refresh">重新整理</span></button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="eyebrow" data-en="TOTAL VISITS">累積來訪人次</div>
+        <div class="val" id="st-total">—</div>
+        <div class="sub" data-en="All recorded sessions">總參訪次數</div>
+      </div>
+      <div class="stat-card">
+        <div class="eyebrow" data-en="UNIQUE VISITORS">不重複訪客數</div>
+        <div class="val" id="st-unique">—</div>
+        <div class="sub" data-en="Distinct browsers">獨立訪客累計</div>
+      </div>
+      <div class="stat-card">
+        <div class="eyebrow" data-en="AVG STAY TIME">平均停留時間</div>
+        <div class="val" id="st-avg">—</div>
+        <div class="sub" data-en="Active engagement">有效互動停留</div>
+      </div>
+      <div class="stat-card">
+        <div class="eyebrow" data-en="TODAY">今日參訪人數</div>
+        <div class="val" id="st-today">—</div>
+        <div class="sub" id="st-today-sub">不重複訪客 — 人</div>
+      </div>
+    </div>
+
+    <div class="daily-chart">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span class="eyebrow" data-en="DAILY VISITORS (LAST 14 DAYS)">近 14 日每日參訪人數</span>
+        <span style="font-size:11px;color:var(--ink-soft);">Asia/Taipei (UTC+8)</span>
+      </div>
+      <div class="bars-wrap" id="daily-bars"></div>
+    </div>
+
+    <div style="max-height:170px;overflow-y:auto;border:1px solid var(--border);border-radius:14px;background:#fff;">
+      <table class="daily-table">
+        <thead>
+          <tr>
+            <th data-en="Date">日期</th>
+            <th data-en="Visits">來訪人次</th>
+            <th data-en="Unique">不重複人數</th>
+          </tr>
+        </thead>
+        <tbody id="daily-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="modal-actions">
+      <button id="analytics-back" class="btn">← <span data-en="Back to Guide">返回說明</span></button>
+      <button id="analytics-done" class="btn-primary" data-en="Close">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+/* =========================================================================
+   0. TOP-LEVEL DATA OBJECT (Driven 100% by https://aita.fcu.edu.tw/)
+   ========================================================================= */
+const DATA = {
+  city: {
+    name: '逢甲 AI 島',
+    nameEn: 'FCU AI Island',
+    subtitle: '人工智慧技術與應用學位學程 · 3D 互動微縮城市',
+    subtitleEn: 'FCU AI Technology & Application · 3D Miniature Campus',
+    sourceUrl: 'https://aita.fcu.edu.tw/',
+    address: '407102 臺中市西屯區文華路100號 創能學院 圖B109室'
+  },
+  // 12 Irregularly Arranged Connected Hex Islands (pointy-top axial q, r)
+  islands: [
+    {
+      id: 'hub', code: '01', name: '創能核心', nameEn: 'iSchool Hub', icon: '🏛️',
+      q: 0, r: 0, color: '#db6a41', ground: 'brick', tree: 'cherry',
+      summary: '隸屬逢甲大學創能學院（圖B109室），串聯全校 6+1 特色場域與跨域師資，以「實作、實習、實戰」培育新時代 AI 跨域即戰力。',
+      summaryEn: 'Headquartered at FCU iSchool (Library B109), connecting 6+1 interdisciplinary innovation hubs for hands-on AI education.',
+      items: [
+        { id: 'hub-main', name: '創能學院核心館', nameEn: 'iSchool Core Hall', model: 'hall', stage: 0,
+          desc: '位於圖書館後側 B1 的創能基地，燈火通明的師生共學共創空間。',
+          facts: ['整合全校 7 大特色實作場域', '涵蓋 15 位專任跨領域博士師資', '開放 24 小時專題團隊共創討論'] },
+        { id: 'hub-curriculum', name: '循序漸進課程配當', nameEn: 'Structured Curriculum', model: 'book', stage: 0,
+          desc: '自 110 至 115 學年度持續精進，降低門檻讓不同背景學生都能學會 AI。',
+          facts: ['橫跨 6 屆完整課程配當演進', '涵蓋 128 學分基礎到實戰路徑', '三大發展向：智慧製造/商務/生活'] },
+        { id: 'hub-pbl', name: 'PBL 專題導向教室', nameEn: 'PBL Workshop', model: 'classroom', stage: 1,
+          desc: '以真實企業與生活痛點為起點，透過設計思考與原型實作解決問題。',
+          facts: ['每學期至少 2 門核心 PBL 實作課', '小組 4 人協作完成真實 AI 原型', '100% 導入問題發掘到驗證流程'] },
+        { id: 'hub-ta', name: '資教中心助教基地', nameEn: 'TA Mentorship Hub', model: 'pavilion', stage: 1,
+          desc: '學長姊自大二、大三起擔任課程 TA，手把手帶領學弟妹攻克程式難題。',
+          facts: ['大二起可申請擔任 1 對多程式 TA', '涵蓋全校跨院超過 20 門資訊課', '同步鍛鍊技術拆解與口語表達力'] },
+        { id: 'hub-career', name: 'AI 職涯領航鐘樓', nameEn: 'Career Clocktower', model: 'clock', stage: 2,
+          desc: '對接 AI 應用工程師、智慧營運分析師、雲端服務與專案管理師五大進路。',
+          facts: ['鎖定 5 大核心高薪 AI 職涯角色', '大一即展開履歷大挑戰職涯探索', '就業與頂尖研究所升學雙軌並進'] }
+      ]
+    },
+    {
+      id: 'foundations', code: '02', name: '基礎數理', nameEn: 'Core CS & Math', icon: '📐',
+      q: -1, r: 0, color: '#58a6a6', ground: 'speckle', tree: 'pine',
+      summary: '大一至大二的扎實工程地基：從 Python/C++ 程式設計、AI 基礎數學到資料結構、演算法與資料庫導論。',
+      summaryEn: 'Freshman and sophomore fundamentals: Python/C++, AI mathematics, algorithms, probability, and databases.',
+      items: [
+        { id: 'fnd-code', name: '基礎程式設計教室', nameEn: 'Programming Studio', model: 'classroom', stage: 0,
+          desc: '從 Hello World 到 Hello AI，搭配實習課建立扎實 Python 與 C/C++ 能力。',
+          facts: ['大一全年 6 學分程式設計與實習', '導入議題式教學提升創作自我效能', '每週上機 3 小時即時除錯輔導'] },
+        { id: 'fnd-math', name: 'AI 基礎數學圖書閣', nameEn: 'AI Math Library', model: 'book', stage: 0,
+          desc: '整合線性代數、微積分與機率統計，打通機器學習背後的數學直覺。',
+          facts: ['涵蓋 3 大數學核心：線代/微積/機率', '搭配 2 學期數學實習強化推導', '直接銜接大二機器學習與統計建模'] },
+        { id: 'fnd-algo', name: '演算法與資料庫工坊', nameEn: 'Algorithms & DB Lab', model: 'house', stage: 1,
+          desc: '透過資料結構、演算法實習與資料庫系統，培養高效能資料處理底蘊。',
+          facts: ['大一至大二 9 學分資料與演算法核心', '涵蓋關聯式與大數據查詢最佳化', '為大型專題系統奠定 10 倍效能基礎'] },
+        { id: 'fnd-steam', name: 'STEAM 運算思維亭', nameEn: 'STEAM Pavilion', model: 'pavilion', stage: 0,
+          desc: '結合人本設計與「先社會後技術」理念，讓創意發想與軟體設計自然融合。',
+          facts: ['榮獲教育部 3 度教學實踐績優獎', '整合多模態生成與互動軟體創作', '開放跨院學生共學交流運算思維'] }
+      ]
+    },
+    {
+      id: 'deeplearning', code: '03', name: '深度學習', nameEn: 'Deep Learning', icon: '🧠',
+      q: 1, r: 0, color: '#6f7fb5', ground: 'stripe', tree: 'broadleaf',
+      summary: '聚焦機器學習、深度學習、電腦視覺 AOI、自然語言處理與生成式 AI／RAG，打造核心演算法研發力。',
+      summaryEn: 'Machine learning, deep learning, computer vision, NLP, and generative AI / RAG engineering.',
+      items: [
+        { id: 'dl-lab', name: '深度學習算力中心', nameEn: 'Deep Learning Lab', model: 'clinic', stage: 1,
+          desc: '訓練視覺辨識、強化學習與大型語言模型的核心研發場域。',
+          facts: ['部署多組 GPU 伺服器與 Jetson 邊緣機', '實作 YOLOv9、Transformer 與 LLM', '大三必修深度學習與資料探勘 6 學分'] },
+        { id: 'dl-genai', name: '生成式 AI 與 RAG 球體', nameEn: 'GenAI & RAG Sphere', model: 'globe', stage: 2,
+          desc: '探索大型語言模型代理（AI Agents）、合約預審輔助與語意分析系統。',
+          facts: ['發表多篇 LLM 與 RAG 國際研討會論文', '結合數位浮水印與生成內容鑑識', '企業實戰導入 AI Agent 工作流'] },
+        { id: 'dl-vision', name: '智慧視覺與 AOI 書庫', nameEn: 'Computer Vision Hub', model: 'book', stage: 1,
+          desc: '涵蓋光學檢測（AOI）、紅外線可見光影像融合與惡劣天候即時物件偵測。',
+          facts: ['雨天合成數據即時偵測模型發表 SCI', '整合 OpenCV 與單板電腦即時推論', '應用於工業瑕疵檢測與生態辨識'] },
+        { id: 'dl-demo', name: 'AI 演算法發表舞台', nameEn: 'AI Demo Stage', model: 'stage', stage: 2,
+          desc: '期末專題與論文成果 Demo 舞台，即時展示模型準確率與應用介面。',
+          facts: ['每學期舉辦 1 場大型跨班成果發表', '邀請業師與外校專家共 15 位評審', '優秀作品直通 SCI 期刊與全國競賽'] }
+      ]
+    },
+    {
+      id: 'medai', code: '04', name: '智慧醫療', nameEn: 'Smart Healthcare', icon: '🩺',
+      q: 0, r: -1, color: '#e07a8a', ground: 'speckle', tree: 'fruit',
+      summary: '結合毫米波雷達非接觸生理監測、掌紋掌靜脈辨識、XR 延展實境與腦機介面，打造有溫度的醫療 AI。',
+      summaryEn: 'Non-contact mmWave radar health monitoring, palm-vein biometrics, XR rehabilitation, and brain-computer interfaces.',
+      items: [
+        { id: 'med-radar', name: 'RadarCare 智慧診所', nameEn: 'RadarCare Clinic', model: 'clinic', stage: 1,
+          desc: '以毫米波雷達與時頻融合濾波實現非接觸式心率監測，屢獲國際與全國首獎。',
+          facts: ['榮獲 2026 資服賽資訊應用組第 1 名', '勇奪海峽兩岸創客大賽一等獎', 'IEEE ICCE-TW 2026 最佳發表獎'] },
+        { id: 'med-palm', name: '掌紋掌靜脈生醫館', nameEn: 'Biometrics Studio', model: 'house', stage: 2,
+          desc: '整合 YOLOv9 與 Real-ESRGAN 進行雙重掌紋與掌靜脈高安全性身份辨識。',
+          facts: ['發表於《The Visual Computer》SCI 期刊', '參與 NSTC 國科會大專生研究計畫', '榮獲 2025 智慧創新大賞全國佳作'] },
+        { id: 'med-xr', name: 'XR 腦機復健儀表塔', nameEn: 'XR & BCI Tower', model: 'clock', stage: 1,
+          desc: '運用延展實境（XR）、Kinect 動作捕捉與腦機介面輔助智慧醫學復健。',
+          facts: ['融合 3 項技術：XR、BCI 與影像辨識', '協助臨床精準追蹤復健動作角度', '結合醫療資訊安全保護病患隱私'] },
+        { id: 'med-nutri', name: '全齡營養照護花園', nameEn: 'Nutrition Care Garden', model: 'garden', stage: 2,
+          desc: '攜手國健署推動 3 年有成的全齡生命期營養照護與智慧健康推薦系統。',
+          facts: ['與國健署合作推動 3 年成果斐然', '服務覆蓋兒童至銀髮全齡族群', '結合 AI 飲食辨識即時給予營養建議'] }
+      ]
+    },
+    {
+      id: 'smartcity', code: '05', name: '智慧城市', nameEn: 'Smart City & GIS', icon: '🏙️',
+      q: 1, r: -1, color: '#4f9a88', ground: 'brick', tree: 'willow',
+      summary: '融合地理資訊系統（GIS）、無人機遙測、碳匯數位雙生與三維數位城市模擬，守護永續智慧城市。',
+      summaryEn: 'GIS, UAV remote sensing, carbon-sink digital twins, and 3D smart urban simulation.',
+      items: [
+        { id: 'city-twin', name: '碳匯數位雙生河岸', nameEn: 'Digital Twin River', model: 'river', stage: 1,
+          desc: '運用航空測量、數值地形模型與遙感探測建構流域量化分析與碳匯數位雙生。',
+          facts: ['整合無人機航拍與 3D 地形量化建模', '支援國土規劃與鄉村永續減碳評估', '開發 Geo-Orchestrator 遙測 LLM 框架'] },
+        { id: 'city-transit', name: '智慧載具與運輸站', nameEn: 'Smart Transit Hub', model: 'bus', stage: 1,
+          desc: '大三必修智能化載具實作與智慧運輸規劃，串聯導航定位與大眾運輸最佳化。',
+          facts: ['結合感測與定位整合平台實作', '涵蓋智慧交通工程與軌道運輸分析', '實測自走車與即時路況影像辨識'] },
+        { id: 'city-geo', name: '空間推論防災地球儀', nameEn: 'Geo-AI Globe', model: 'globe', stage: 2,
+          desc: '以遙測影像分析結合 RAG 建置堰塞湖與極端氣候災害決策支援系統。',
+          facts: ['2026 台灣地理資訊學會年會發表', '結合衛星遙測與生成式 AI 自動推論', '縮短災情判釋與應變決策時間 60%'] },
+        { id: 'city-3d', name: '三維數位城市模型屋', nameEn: '3D Urban Studio', model: 'house', stage: 1,
+          desc: '智慧城市微學程核心，打造環境模擬與互動式三維數位城市應用。',
+          facts: ['微學程包含 3 門智慧城市關鍵課', '結合微氣候模擬與都市空間規劃', '直觀呈現能源、綠地與人流動態'] }
+      ]
+    },
+    {
+      id: 'cyberiot', code: '06', name: '資安聯網', nameEn: 'Cyber & AIoT', icon: '🛡️',
+      q: 2, r: -1, color: '#3e7c8c', ground: 'stripe', tree: 'pine',
+      summary: '涵蓋雲端計算、資訊安全、應用密碼學、積體電路硬體安全與智慧物聯網感測實作，構築可信賴 AI 防線。',
+      summaryEn: 'Cloud computing, cybersecurity, applied cryptography, hardware IC security, and AIoT robotics.',
+      items: [
+        { id: 'iot-cloud', name: '雲端資安防禦堡壘', nameEn: 'Cloud Security Fort', model: 'hall', stage: 1,
+          desc: '大二必修雲端計算與資安策略應用，實戰雲端部署、惡意流量分析與數位鑑識。',
+          facts: ['涵蓋雲端與邊緣運算雙重架構', '實作密碼學認證與物聯網隱私保護', '強化醫療與企業資料資產防護力'] },
+        { id: 'iot-hw', name: '微控制器與硬體安全站', nameEn: 'Hardware Security Hub', model: 'house', stage: 1,
+          desc: '深入積體電路電磁相容（EMC）、微控制器（MCU）與單板電腦邊緣部署。',
+          facts: ['支援 NVIDIA Jetson 與 Raspberry Pi', '培養硬體層級側信道安全分析觀念', '軟硬整合打造低延遲邊緣 AI 裝置'] },
+        { id: 'iot-robot', name: '智慧機器人接駁站', nameEn: 'AIoT Robotics Depot', model: 'bus', stage: 1,
+          desc: '智慧物聯網微學程，動手組裝智慧機器人與感測聯網應用系統。',
+          facts: ['屢獲數位聯網智動化競賽亞軍與季軍', '整合感測器、無線網狀網路與推論', '實踐場域級 AIoT 自動化監控'] },
+        { id: 'iot-edge', name: '行動邊緣單車節點', nameEn: 'Mobile Edge Nodes', model: 'bike', stage: 0,
+          desc: '輕量化邊緣感測與行動商務認證方案，讓 AI 隨時隨地安全連線。',
+          facts: ['支援低功耗即時感測資料回傳', '發表多篇 IoT 隱私保護認證論文', '串聯校園智慧場域即時數據流'] }
+      ]
+    },
+    {
+      id: 'industry', code: '07', name: '工業 AI', nameEn: 'Industrial AI', icon: '⚙️',
+      q: 2, r: -2, color: '#c98842', ground: 'brick', tree: 'broadleaf',
+      summary: '與台積電、台灣美光深度產學共創，結合智慧製造、數位製造合作社與 18 週企業實習，無縫接軌半導體產業。',
+      summaryEn: 'Co-created semiconductor & memory manufacturing tracks with TSMC and Micron, plus 18-week corporate internships.',
+      items: [
+        { id: 'ind-tsmc', name: '台積電半導體學程館', nameEn: 'TSMC Semiconductor Track', model: 'house', stage: 1,
+          desc: 'FCU × TSMC 共同推出元件整合、製程模組、儀器工程與智慧製造四大半導體學程。',
+          facts: ['共設 4 大台積電聯名半導體模組', '修畢即獲頒台積電學程官方證書', '跨系選修對接晶圓廠頂尖工程人才'] },
+        { id: 'ind-micron', name: '逢甲×美光記憶體工廠', nameEn: 'FCU × Micron Micro-Track', model: 'clock', stage: 2,
+          desc: '由美光業師親授產線實務與 PBL 案例，修畢可參與 18 週企業實習與預聘留用。',
+          facts: ['提供 18 週美光產線實習甄選機會', '「課程→實習→預聘」完整就業鏈', '業師直接帶領產線真實良率案例'] },
+        { id: 'ind-phm', name: '智慧預測與產線接駁', nameEn: 'Smart Manufacturing Bus', model: 'bus', stage: 2,
+          desc: '工業 AI 微學程聚焦設備健康管理（PHM）、品質管制與自動化生產最佳化。',
+          facts: ['結合系統動力學與工業安全管理', '大四校外專業實習與企業專題必修', '學長姊實戰導入志聖工業等企業 AI'] },
+        { id: 'ind-fab', name: '數位製造合作社亭', nameEn: 'Digital Fabrication Co-op', model: 'pavilion', stage: 1,
+          desc: '結合薄膜材料創新、參數式設計與空間智能互動，實踐跨領域數位製造。',
+          facts: ['串聯材料開發與 AI 數位轉型策略', '參數化設計快速產出互動實體原型', '參訪 SEMICON Taiwan 掌握產業趨勢'] }
+      ]
+    },
+    {
+      id: 'fintech', code: '08', name: '金融商務', nameEn: 'FinTech & Biz', icon: '📊',
+      q: 1, r: -2, color: '#d4a23e', ground: 'stripe', tree: 'fruit',
+      summary: '融合財務計量、貝氏統計、數位行銷與世界經濟宏觀視野，讓 AI 技術精準轉化為商業決策與金融創新。',
+      summaryEn: 'Financial econometrics, Bayesian analytics, AI digital marketing, and global economic strategy.',
+      items: [
+        { id: 'fin-robo', name: '金融創新與理財金幣', nameEn: 'FinTech Coin Plaza', model: 'coin', stage: 1,
+          desc: '金融創新微學程：學習機器人理財、量化交易策略設計與行為財務分析。',
+          facts: ['涵蓋機器人理財與交易策略 3 核心課', '實作 Python、SAS、Eviews 統計建模', '探討公司治理與企業數位轉型'] },
+        { id: 'fin-dss', name: '智慧決策支援大樓', nameEn: 'Decision Support Hall', model: 'hall', stage: 1,
+          desc: '大三必修智慧決策支援系統與大二企業分析系統思考，協助企業優化營運 ROI。',
+          facts: ['融合專家系統、資料探勘與五問法', '培養智慧營運分析與數據決策力', '結業專題直面合作企業真實營運題'] },
+        { id: 'fin-econ', name: '世界經濟與行銷講堂', nameEn: 'Global Economy Hall', model: 'classroom', stage: 0,
+          desc: '跨院修習世界經濟與 AI 數位行銷第二專長，每週千字深度評析全球科技趨勢。',
+          facts: ['每週 1000+ 字國際時事與產業評析', '結合行銷數據蒐集與顧客行為預測', '拓寬科技人才的全球政經宏觀格局'] },
+        { id: 'fin-bayes', name: '商業貝氏統計沙龍', nameEn: 'Bayesian Analytics Pavilion', model: 'pavilion', stage: 1,
+          desc: '運用貝氏分析與統計計算解讀市場不確定性，建立嚴謹商業推論模型。',
+          facts: ['大二機率統計進階至貝氏計算分析', '強化資料視覺化與商業洞察簡報力', '銜接金融科技與顧問分析師職涯'] }
+      ]
+    },
+    {
+      id: 'awards', code: '09', name: '專題競賽', nameEn: 'Projects & Awards', icon: '🏆',
+      q: -1, r: -1, color: '#e59238', ground: 'brick', tree: 'cherry',
+      summary: '逢甲 AI 學程最閃耀的實戰舞台！同學組隊征戰資服賽、創客大賽、旺宏金矽獎、智慧創新大賞與 U-start 屢奪大獎。',
+      summaryEn: 'Award-winning showcase: National InnoServe 1st prizes, Cross-Strait Maker 1st prize, Macronix Gold, and U-start grants.',
+      items: [
+        { id: 'awd-innoserve', name: '全國資服賽榮耀舞台', nameEn: 'InnoServe Award Stage', model: 'stage', stage: 2,
+          desc: '照護、職安、醫療三項第一！逢甲大學於大專校院資訊應用服務創新競賽勇奪 9 獎。',
+          facts: ['第 31 屆資服賽囊括 9 項大獎', 'RadarCare 奪資訊應用組第 1 名', '照護、職安、醫療三大組別齊登頂'] },
+        { id: 'awd-ustart', name: 'U-start 創業基金金幣', nameEn: 'U-start Startup Grant', model: 'coin', stage: 1,
+          desc: '運用 AI 專案管理課堂所學跨系組隊，成功挑戰教育部 U-start 與戰國策創業賽。',
+          facts: ['大二起即成功爭取教育部創業基金', '同時榮獲 Young 飛全球行動計畫肯定', '涵蓋市場驗證、提案簡報與原型落地'] },
+        { id: 'awd-maker', name: '創客大賽與金矽獎亭', nameEn: 'Maker & Macronix Pavilion', model: 'pavilion', stage: 2,
+          desc: 'RadarCare 與掌控人生橫掃海峽兩岸青少年創客大賽一等獎、二等獎及旺宏金矽獎金獎。',
+          facts: ['第 11 屆創客大賽奪一等獎與三等獎', '第 26 屆旺宏金矽獎榮獲評審團金獎', '2024 教育大數據分析競賽全國季軍'] },
+        { id: 'awd-campus', name: '79 隊校務 AI 創新鐘', nameEn: 'Campus AI Hackathon', model: 'clock', stage: 1,
+          desc: '校內 79 組團隊同場競技 AI 校務創新與跨領域企業專題，激盪無限落地創意。',
+          facts: ['79 組跨院團隊同場角逐校務 AI 創新', 'Google Solution Challenge 國際參賽', '大三進階專題 100% 對接真實命題'] },
+        { id: 'awd-sci', name: '國際 SCI 論文典藏閣', nameEn: 'SCI Publication Archive', model: 'book', stage: 2,
+          desc: '大學部學生即在教授指導下執行國科會計畫，於國際 SCI 期刊與研討會發表成果。',
+          facts: ['大學部即參與 NSTC 國科會研究計畫', '研究成果登上 SCI 與 IEEE 國際舞台', '打造申請國內外頂尖碩博班最強亮點'] }
+      ]
+    },
+    {
+      id: 'master', code: '10', name: '碩士治理', nameEn: 'AITM Master', icon: '🎓',
+      q: -1, r: 1, color: '#7d6ba8', ground: 'speckle', tree: 'willow',
+      summary: '人工智慧科技與管理碩士學位學程（AITM）：技術與管理雙軌並行、策略先行、由華碩／台積／鴻海產業大師親授。',
+      summaryEn: 'Master Program of AI Tech & Management (AITM): dual tech-management track, strategy-first governance, and C-suite industry mentors.',
+      items: [
+        { id: 'mst-hall', name: 'AI 科技與管理碩士館', nameEn: 'AITM Graduate Hall', model: 'hall', stage: 2,
+          desc: '因應台灣 25 萬 AI 跨域人才需求，培育兼具技術架構與商業治理的未來 CTO。',
+          facts: ['對準 2025+ 台灣 25 萬 AI 人才缺口', '獨創「AI 技術 × 企業管理」雙軌必修', '培養雙語跨層級溝通知識整合領袖'] },
+        { id: 'mst-mentors', name: '產業領袖大師講堂', nameEn: 'Industry Masters Hall', model: 'classroom', stage: 2,
+          desc: '邀請華碩營運長謝明傑、台積電前研發處長楊光磊、鴻海研究院執行長李維斌等親授。',
+          facts: ['匯集 3 大科技巨頭重量級產業大師', '涵蓋 AIoT、半導體製程與集團資安', '直擊企業真實營運決策與數位轉型'] },
+        { id: 'mst-gov', name: '策略先行與 AI 治理典', nameEn: 'AI Governance Codex', model: 'book', stage: 2,
+          desc: '顛覆傳統由企業診斷與治理切入，精準評估 ROI、法規風險與負責任 AI 藍圖。',
+          facts: ['建立全生命週期 AI 專案風險管控', '企業場域即是教室零距離專題演練', '銜接甄試入學與五年一貫加速深造'] },
+        { id: 'mst-roi', name: '企業真實命題價值幣', nameEn: 'Enterprise ROI Vault', model: 'coin', stage: 2,
+          desc: '碩士研究直面製造、金融與醫療企業真實命題，創造可衡量的商業轉型價值。',
+          facts: ['100% 專題對接企業第一線痛點', '強調從定義問題到可落地 ROI 評估', '畢業生炙手可熱跨足科技與顧問業'] }
+      ]
+    },
+    {
+      id: 'global', code: '11', name: '國際移動', nameEn: 'Global Mobility', icon: '✈️',
+      q: 0, r: 1, color: '#4c8bc4', ground: 'stripe', tree: 'palm',
+      summary: '美國辛辛那提大學 3+1+1 雙聯學位、葡萄牙 EIA 歐洲創新學院、韓國海外研習與錄取帝國理工 ICL、ASU 等名校。',
+      summaryEn: 'UC 3+1+1 dual degree, European Innovation Academy in Portugal, Korea summer camp, and alumni at Imperial College & ASU.',
+      items: [
+        { id: 'glb-uc', name: '辛辛那提雙聯地球儀', nameEn: 'Univ. of Cincinnati Dual', model: 'globe', stage: 2,
+          desc: '與美國辛辛那提大學合作 3+1+1 學碩士及 1+1 雙碩士，快速取得台美雙學位。',
+          facts: ['提供 3+1+1 學碩與 1+1 雙碩管道', '學分無縫銜接縮短赴美深造年限', '國際事務處全程輔導出國研修申請'] },
+        { id: 'glb-eia', name: '葡萄牙 EIA 創新舞台', nameEn: 'Europe Innovation Stage', model: 'stage', stage: 1,
+          desc: '獲校方支持遠赴葡萄牙參加歐洲創新學院，與 3 國同學跨國組隊打造 AI 提案。',
+          facts: ['與 3 個不同國籍同學跨文化共創', '高強度國際環境實戰英文簡報募資', '將技術想法轉化為具市場潛力產品'] },
+        { id: 'glb-alumni', name: '帝國理工與 ASU 啟航站', nameEn: 'Top-Uni Alumni Gate', model: 'bus', stage: 2,
+          desc: '首屆與歷屆畢業生錄取倫敦帝國理工（ICL）、亞利桑那州立大學（ASU）及台大、台科大、中央等名校。',
+          facts: ['2026 錄取英國帝國理工學院（ICL）', '畢業生遠赴美國 ASU 攻讀 AI 碩士', '國內推甄錄取台大、台科大、中央名校'] },
+        { id: 'glb-kr', name: '韓國建國大學研習亭', nameEn: 'Korea Summer Pavilion', model: 'pavilion', stage: 0,
+          desc: '全英語暑期海外研習團，深入韓國建國大學體驗跨國科技文化與全英課堂。',
+          facts: ['全程 100% 英語授課與跨國小組專題', '大一暑假起即可申請海外體驗團', '拓展東亞科技產業與國際人脈視野'] }
+      ]
+    },
+    {
+      id: 'campus', code: '12', name: '校園生活', nameEn: 'Campus Life', icon: '🎸',
+      q: -2, r: 1, color: '#71806a', ground: 'speckle', tree: 'palm',
+      summary: '大學不只寫程式！在 iOS Club、AI 系學會、宿舍服務隊、球場運動與音樂創作中，活出精彩熱血的逢甲日常。',
+      summaryEn: 'Beyond coding: iOS Club, AITA Student Association, Dorm Service Team, sports courts, and music clubs.',
+      items: [
+        { id: 'cmp-court', name: '逢甲熱血運動球場', nameEn: 'Campus Sports Court', model: 'court', stage: 0,
+          desc: '課後與同學相約打籃球、排球與羽球，在陽光下釋放 debug 一整天的壓力。',
+          facts: ['多元運動場域下課 5 分鐘即達', '舉辦系際盃與迎新宿營團隊競賽', '培養健康體能與最佳專題革命情感'] },
+        { id: 'cmp-ios', name: 'iOS Club 跨界創客角', nameEn: 'iOS Club Hub', model: 'bike', stage: 0,
+          desc: '大一加入 iOS Club 將深度學習與影像辨識融入 App 開發，從接案到參賽樣樣行。',
+          facts: ['跨科系學生共學 Swift 與 AI App', '社團作品直攻全國電子創意競賽', '打造取代付費軟體的實用開源應用'] },
+        { id: 'cmp-sa', name: 'AI 系學會晚會舞台', nameEn: 'Student Assoc. Stage', model: 'stage', stage: 1,
+          desc: '從美宣部、宿營幹部、聖誕晚會總召到會長，凝聚大一到大四滿滿向心力。',
+          facts: ['每年策劃宿營、聖誕晚會等 6+ 活動', '橫跨大一至大四與碩士生垂直交流', '實戰團隊領導、溝通與活動策展力'] },
+        { id: 'cmp-dorm', name: '宿舍服務與藝文花園', nameEn: 'Dorm & Arts Garden', model: 'garden', stage: 0,
+          desc: '參與宿舍服務隊實踐同理心與邏輯管理，並結合 AI 作曲與繪圖圓夢創作。',
+          facts: ['將 AI 專案管理融入宿舍日常服務', '結合 AI 音樂作曲與數位藝術創作', '走出校門即享全台知名逢甲夜市美食'] }
+      ]
+    }
+  ],
+
+  // 15 Real Full-Time Faculty from https://aita.fcu.edu.tw/teachers/
+  teachers: [
+    {
+      id: 't-liangcr', name: '梁辰睿', title: '特聘教授', titleEn: 'Distinguished Prof.',
+      islandId: 'hub', slot: [0.95, 0.85], shirt: '#2b3d59', hair: '#2e2b2a', glasses: true,
+      edu: '英國雪菲爾大學 材料科學與工程學系博士',
+      specialties: ['數位轉型策略框架', '人工智慧應用', '設計思考與創新流程', '薄膜工程', '功能陶瓷薄膜'],
+      intro: '歡迎來到創能核心島！我是梁辰睿特聘教授。我專注於數位轉型策略框架、設計思考與創新流程，以及材料薄膜與 AI 跨領域應用，期待陪你把創意落地成影響力！',
+      introEn: 'Welcome to iSchool Hub! I am Distinguished Prof. Chen-Jui Liang, focusing on digital transformation frameworks, design thinking, AI applications, and thin-film engineering.'
+    },
+    {
+      id: 't-wangkk', name: '王坤卿', title: '專任教授', titleEn: 'Professor',
+      islandId: 'deeplearning', slot: [-0.88, 0.92], shirt: '#3a547a', hair: '#383432', glasses: true,
+      edu: '國立交通大學 電機與控制工程研究所博士',
+      specialties: ['信號處理', '人工智慧', '電腦視覺', '物聯網應用'],
+      intro: '你好！我是王坤卿教授。我的研究專長涵蓋信號處理、人工智慧、電腦視覺與物聯網應用。來到深度學習島，一起讓機器真正「看懂」並感知世界吧！',
+      introEn: 'Hello! I am Prof. Kun-Ching Wang, specializing in signal processing, artificial intelligence, computer vision, and IoT applications.'
+    },
+    {
+      id: 't-chuangyc', name: '莊永忠', title: '專任教授', titleEn: 'Professor',
+      islandId: 'smartcity', slot: [-0.9, 0.88], shirt: '#356859', hair: '#3b3735', glasses: true,
+      edu: '國立臺灣師範大學 地理學研究所博士',
+      specialties: ['地理資訊科學', '無人機技術', '碳匯數位雙生', '遙感探測學', '國土規劃與永續發展'],
+      intro: '嗨！我是莊永忠教授。我長年深耕地理資訊科學、無人機遙測與碳匯數位雙生，帶領同學從空中俯瞰流域地形，用空間 AI 守護台灣的永續環境！',
+      introEn: 'Hi! I am Prof. Yung-Chung Chuang. My research covers GIS, UAV remote sensing, carbon-sink digital twins, and sustainable land planning.'
+    },
+    {
+      id: 't-linpj', name: '林佩蓉', title: '專任副教授', titleEn: 'Assoc. Prof.',
+      islandId: 'medai', slot: [-0.95, 0.85], shirt: '#8f4f63', hair: '#2c221e', glasses: false,
+      edu: '逢甲大學 資訊工程學系博士',
+      specialties: ['延展實境科技(XR)', 'AI影像辨識', '腦機介面技術', '醫療資訊', '無線網狀網路'],
+      intro: '哈囉！我是林佩蓉副教授。我專研延展實境（XR）、腦機介面（BCI）與 AI 醫療影像辨識，歡迎一起探索人腦、虛擬世界與智慧醫療的酷炫交會！',
+      introEn: 'Hello! I am Assoc. Prof. Pei-Jung Lin, working on Extended Reality (XR), AI image recognition, brain-computer interfaces, and medical informatics.'
+    },
+    {
+      id: 't-wangch', name: '王啟宏', title: '專任助理教授', titleEn: 'Asst. Prof.',
+      islandId: 'medai', slot: [0.95, 0.88], shirt: '#496e8c', hair: '#262322', glasses: true,
+      edu: '國立台北科技大學 電子工程系博士',
+      specialties: ['生物資訊與醫療資訊', '影像辨識', '醫學復健系統', '毫米波雷達生理監測', '色彩管理'],
+      intro: '你好！我是王啟宏助理教授。我指導團隊研發 RadarCare 毫米波雷達非接觸心率監測與掌紋掌靜脈辨識，連續奪下資服賽第一名與創客大賽一等獎，歡迎加入實戰！',
+      introEn: 'Hi! I am Asst. Prof. Chi-Hung Wang, leading research in biomedical informatics, mmWave radar heart monitoring (RadarCare), and medical rehabilitation AI.'
+    },
+    {
+      id: 't-chenyc', name: '陳耀鐘', title: '專任助理教授', titleEn: 'Asst. Prof.',
+      islandId: 'smartcity', slot: [0.92, 0.88], shirt: '#2f6d7a', hair: '#232020', glasses: true,
+      edu: '國立中興大學 土木工程學系博士',
+      specialties: ['智慧影像識別', '智慧城市', '數位孿生', '導航與定位', '地理資訊系統', '生成式AI應用'],
+      intro: '嗨！我是陳耀鐘助理教授。我專精智慧影像識別、智慧城市數位孿生與生成式 AI 空間推論，陪同學把衛星遙測、導航定位與 LLM 結合，打造真實可用的防災決策系統！',
+      introEn: 'Hi! I am Asst. Prof. Yao-Chung Chen, focusing on smart vision, digital twins, GIS navigation, and Generative AI spatial reasoning.'
+    },
+    {
+      id: 't-chouyc', name: '周永振', title: '專任副教授', titleEn: 'Assoc. Prof.',
+      islandId: 'deeplearning', slot: [0.9, 0.9], shirt: '#4c5b8c', hair: '#2c2928', glasses: true,
+      edu: '國立中正大學 資訊工程研究所博士',
+      specialties: ['機器學習與深度學習', '生成式AI應用', '數位浮水印', '資訊隱藏', '資訊安全'],
+      intro: '你好！我是周永振副教授。我的專業橫跨機器學習、深度學習、生成式 AI 與數位浮水印資訊隱藏，教你打造聰明又兼具版權與安全防護的 AI 模型！',
+      introEn: 'Hello! I am Assoc. Prof. Yung-Chen Chou, specializing in deep learning, generative AI, digital watermarking, and information hiding.'
+    },
+    {
+      id: 't-tsengcy', name: '曾智義', title: '專任助理教授', titleEn: 'Asst. Prof.',
+      islandId: 'foundations', slot: [-0.92, 0.88], shirt: '#3a7d7c', hair: '#252221', glasses: true,
+      edu: '國立中山大學 資訊管理研究所博士',
+      specialties: ['AI代理技術與語意分析', '人本AI與系統設計', '數位創作與多模態應用', '軟體設計與STEAM教學'],
+      intro: '嗨！我是曾智義助理教授。我專注於 AI Agent 代理技術、人本系統設計與 STEAM 議題式程式教學，多次獲教育部教學實踐績優獎，讓零基礎也能愛上程式創作！',
+      introEn: 'Hi! I am Asst. Prof. Chih-Yi Tseng, specializing in AI agents, human-centered AI design, multimodal creation, and STEAM programming pedagogy.'
+    },
+    {
+      id: 't-liangch', name: '梁君輝', title: '專任講師', titleEn: 'Lecturer',
+      islandId: 'foundations', slot: [0.92, 0.88], shirt: '#52786a', hair: '#242120', glasses: false,
+      edu: '逢甲大學 電子工程學系碩士',
+      specialties: ['深度學習(ML/RL/CV)', '數位影像處理(AOI)', '程式設計(Python/C/C++)', '單板電腦(Jetson/RPi/MCU)'],
+      intro: '哈囉！我是梁君輝老師。我專長 Python／C++ 程式實戰、AOI 數位影像處理與 NVIDIA Jetson／樹莓派單板電腦開發，帶你從一行程式碼一路做到會跑的邊緣 AI 作品！',
+      introEn: 'Hello! I am Lecturer Chun-Hui Liang, teaching Python/C++, deep learning, AOI image processing, and embedded edge AI on Jetson and Raspberry Pi.'
+    },
+    {
+      id: 't-kuocw', name: '郭崇韋', title: '專任副教授', titleEn: 'Assoc. Prof.',
+      islandId: 'cyberiot', slot: [-0.9, 0.88], shirt: '#355c7d', hair: '#2d2928', glasses: true,
+      edu: '逢甲大學 電機與通訊工程博士',
+      specialties: ['積體電路電磁相容', '微控制器應用', '硬體安全', '惡意流量分析'],
+      intro: '你好！我是郭崇韋副教授。我專研積體電路電磁相容、微控制器應用、硬體安全與惡意流量分析，帶領大家從晶片到網路層全面守護 AIoT 系統安全！',
+      introEn: 'Hello! I am Assoc. Prof. Chung-Wei Kuo, researching IC electromagnetic compatibility, microcontrollers, hardware security, and malicious traffic analysis.'
+    },
+    {
+      id: 't-lintw', name: '林子煒', title: '專任副教授', titleEn: 'Assoc. Prof.',
+      islandId: 'cyberiot', slot: [0.92, 0.88], shirt: '#2b4f60', hair: '#292625', glasses: true,
+      edu: '長庚大學 企業管理研究所博士',
+      specialties: ['資訊安全', '應用密碼學', '物聯網', '醫療資訊系統安全', '數位鑑識'],
+      intro: '嗨！我是林子煒副教授。我的專業在資訊安全、應用密碼學、醫療系統安全與數位鑑識，教你如何為行動商務與物聯網打造牢不可破的信任機制！',
+      introEn: 'Hi! I am Assoc. Prof. Tzu-Wei Lin, specializing in cybersecurity, applied cryptography, IoT, healthcare system security, and digital forensics.'
+    },
+    {
+      id: 't-yangcc', name: '楊朝仲', title: '專任副教授', titleEn: 'Assoc. Prof.',
+      islandId: 'industry', slot: [0.85, 0.92], shirt: '#7d5a3b', hair: '#3a3634', glasses: true,
+      edu: '國立交通大學 土木工程學系博士',
+      specialties: ['系統動力學與系統思考', '水資源規劃與管理', '人工智慧方法', '系統分析', '專案管理'],
+      intro: '歡迎來到工業 AI 島！我是楊朝仲副教授。我擅長系統動力學、系統分析、AI 方法與專案管理，幫你建立看透複雜系統因果關係的頂層思維！',
+      introEn: 'Welcome! I am Assoc. Prof. Chao-Chung Yang, focusing on system dynamics, systems thinking, AI methods, and project management.'
+    },
+    {
+      id: 't-liufc', name: '劉峰旗', title: '專任副教授', titleEn: 'Assoc. Prof.',
+      islandId: 'fintech', slot: [-1.0, 0.84], shirt: '#8c6b32', hair: '#312d2b', glasses: true,
+      edu: '逢甲大學 應用統計博士班博士',
+      specialties: ['財務計量方法', '貝氏分析', '統計計算', '商業分析'],
+      intro: '你好！我是劉峰旗副教授。我專精財務計量方法、貝氏統計分析與商業數據計算，帶你從海量金融與商業數據中精準淬鍊出投資與營運洞見！',
+      introEn: 'Hello! I am Assoc. Prof. Feng-Chi Liu, specializing in financial econometrics, Bayesian analysis, statistical computing, and business analytics.'
+    },
+    {
+      id: 't-liaowj', name: '廖文如', title: '專任助理教授', titleEn: 'Asst. Prof.',
+      islandId: 'fintech', slot: [0.02, 1.05], shirt: '#a65d57', hair: '#2d201c', glasses: false,
+      edu: '國立暨南國際大學 國際企業學系博士',
+      specialties: ['統計軟件應用(Python/SAS/Eviews/Stata)', '公司治理', '行為財務', '盈餘管理'],
+      intro: '哈囉！我是廖文如助理教授。我專研 Python／SAS 統計應用、公司治理與行為財務，歡迎一起探索數據分析與人類決策心理交織的金融世界！',
+      introEn: 'Hello! I am Asst. Prof. Wen-Ju Liao, focusing on Python/SAS statistical applications, corporate governance, behavioral finance, and earnings management.'
+    },
+    {
+      id: 't-yehsl', name: '葉守禮', title: '專任助理教授', titleEn: 'Asst. Prof.',
+      islandId: 'fintech', slot: [1.0, 0.84], shirt: '#6c5875', hair: '#302c2b', glasses: true,
+      edu: '東海大學 社會學系博士',
+      specialties: ['世界經濟', '政治經濟學', '經濟社會學', '產業研究'],
+      intro: '你好！我是葉守禮助理教授。我的專長是世界經濟、政治經濟學與全球產業研究，帶領同學跳出純技術框架，洞悉 AI 如何重塑全球經濟版圖！',
+      introEn: 'Hello! I am Asst. Prof. Shou-Li Yeh, specializing in world economy, political economy, economic sociology, and global industry studies.'
+    }
+  ],
+
+  // 8 Student Flows across Freshmen, Sophomores, Juniors, Seniors & Grad Students
+  flows: [
+    {
+      id: 'fl-freshman', name: '大一新生・程式數理打底', nameEn: 'Freshmen · Core Coding',
+      from: 'foundations', to: 'hub', grade: '大一新生', role: 'freshman',
+      carry: 'book', carryLabel: 'Python 課本與筆記', carryLabelEn: 'Python Notes',
+      activity: '正在學習 Python 與 AI 基礎數學', activityEn: 'Learning Python & AI Math',
+      level: 'official', count: 7,
+      desc: '大一新鮮人往返「基礎數理」與「創能核心」，從 Hello World 邁向 Hello AI，修習程式設計、AI 數學並向 TA 學長姊請益。'
+    },
+    {
+      id: 'fl-sophomore', name: '大二同學・社團開發與運動', nameEn: 'Sophomores · Clubs & Sports',
+      from: 'foundations', to: 'campus', grade: '大二學生', role: 'sophomore',
+      carry: 'laptop', carryLabel: 'iOS Club App 原型', carryLabelEn: 'App Prototype',
+      activity: '騎車去社團開發 App 與打球', activityEn: 'Biking to iOS Club & Sports',
+      level: 'thematic', count: 6,
+      desc: '大二同學騎著單車穿梭課堂與校園生活，參與 iOS Club 開發 AI 應用、籌備系學會宿營晚會，課後到球場熱血運動！'
+    },
+    {
+      id: 'fl-junior-proj', name: '大三團隊・跨域醫療專題', nameEn: 'Juniors · Healthcare Project',
+      from: 'deeplearning', to: 'medai', grade: '大三專題生', role: 'junior',
+      carry: 'chip', carryLabel: '毫米波雷達與模型', carryLabelEn: 'RadarCare Module',
+      activity: '正在製作 RadarCare 專題', activityEn: 'Building RadarCare Project',
+      level: 'official', count: 8,
+      desc: '大三團隊將深度學習模型部署至毫米波雷達與掌紋辨識系統，師生在創能學院一同挑燈夜戰反覆調校實驗數據。'
+    },
+    {
+      id: 'fl-awards', name: '大三／大四・全國競賽奪獎', nameEn: 'Award Team · Competitions',
+      from: 'medai', to: 'awards', grade: '競賽獲獎隊', role: 'awardee',
+      carry: 'trophy', carryLabel: '第一名冠軍獎盃', carryLabelEn: '1st Place Trophy',
+      activity: '捧著大獎前往榮耀舞台！', activityEn: 'Celebrating Competition Win!',
+      level: 'official', count: 6,
+      desc: '跨域團隊帶著 RadarCare、掌控人生與 U-start 計畫出征全國資服賽、創客大賽與智慧創新大賞，抱回一座座一等獎與佳作！'
+    },
+    {
+      id: 'fl-senior-intern', name: '大四實習・半導體產學實戰', nameEn: 'Seniors · Semiconductor Intern',
+      from: 'industry', to: 'cyberiot', grade: '大四實習生', role: 'senior',
+      carry: 'chip', carryLabel: '台積／美光產線專案', carryLabelEn: 'Fab AI Project',
+      activity: '進行 18 週半導體企業實習', activityEn: '18-Week Industry Internship',
+      level: 'official', count: 6,
+      desc: '大四學長姊投入台積電半導體學程、美光記憶體微學程與資安聯網場域，透過 18 週企業實習累積職場即戰力。'
+    },
+    {
+      id: 'fl-global', name: '大四畢業生・國際雙聯深造', nameEn: 'Seniors · Global Dual Degree',
+      from: 'fintech', to: 'global', grade: '國際交換生', role: 'traveler',
+      carry: 'globe', carryLabel: '雙聯與名校錄取信', carryLabelEn: 'Global Offer Letter',
+      activity: '拉行李飛往歐美名校深造', activityEn: 'Heading to Global Universities',
+      level: 'thematic', count: 5,
+      desc: '學程同學申請美國辛辛那提雙聯學位、遠赴葡萄牙 EIA 創新學院，並錄取英國帝國理工（ICL）與美國 ASU 等世界頂尖名校！'
+    },
+    {
+      id: 'fl-grad', name: '碩士研究生・數位孿生治理', nameEn: 'Grad Students · AI Research',
+      from: 'master', to: 'smartcity', grade: '碩士研究生', role: 'grad',
+      carry: 'report', carryLabel: 'SCI 論文與治理報告', carryLabelEn: 'SCI Paper & Report',
+      activity: '進行數位孿生與 AI 治理研究', activityEn: 'Researching Digital Twins & AI',
+      level: 'official', count: 7,
+      desc: 'AITM 碩士班研究生結合技術架構與商業治理，走進企業場域做真實命題診斷，同時發表遙測數位雙生與 LLM 國際論文。'
+    },
+    {
+      id: 'fl-leisure', name: '全學程島民・創能休閒交流', nameEn: 'All Students · Campus Chill',
+      from: 'hub', to: 'campus', grade: '逢甲 AI 島民', role: 'leisure',
+      carry: 'lunchbox', carryLabel: '逢甲夜市美食與咖啡', carryLabelEn: 'Night Market Snacks',
+      activity: '下課逛夜市吃美食、音樂交流', activityEn: 'Night Market & Music Hangout',
+      level: 'pending', count: 6,
+      desc: '從大一到研究生，課餘時間提著逢甲夜市美食與手搖飲穿梭創能學院與宿舍花園，彈吉他、聊專題、交朋友！'
+    }
+  ],
+
+  // Day Cycle (6 meaningful campus periods highlighting active buildings in warm yellow)
+  dayCycle: [
+    { start: 360, end: 540, name: '晨間醒腦課', nameEn: 'Morning Classes',
+      active: ['fnd-code', 'fnd-math', 'hub-curriculum', 'cmp-court', 'fin-econ'] },
+    { start: 540, end: 750, name: '跨域場域實作', nameEn: 'Field Labs',
+      active: ['hub-pbl', 'dl-lab', 'med-radar', 'city-twin', 'iot-cloud', 'ind-tsmc'] },
+    { start: 750, end: 930, name: '產學專題共創', nameEn: 'Industry Projects',
+      active: ['ind-micron', 'fin-dss', 'mst-hall', 'mst-mentors', 'city-transit', 'iot-robot'] },
+    { start: 930, end: 1080, name: '社團競賽熱血', nameEn: 'Clubs & Contests',
+      active: ['awd-innoserve', 'awd-maker', 'cmp-ios', 'cmp-sa', 'glb-eia', 'dl-demo'] },
+    { start: 1080, end: 1230, name: '逢甲夜市休閒', nameEn: 'Evening Chill',
+      active: ['cmp-dorm', 'cmp-sa', 'hub-main', 'glb-alumni', 'med-nutri'] },
+    { start: 1230, end: 1440, name: '深夜調參研究', nameEn: 'Late-Night Research',
+      active: ['hub-main', 'dl-lab', 'dl-genai', 'med-radar', 'awd-sci', 'mst-gov'] },
+    { start: 0, end: 360, name: '星夜模型訓練', nameEn: 'Overnight Training',
+      active: ['dl-lab', 'iot-cloud', 'hub-main', 'city-geo', 'mst-gov'] }
+  ]
+};
+
+/* =========================================================================
+   1. IMPORTS, SEEDED RNG & SAFE STORAGE
+   ========================================================================= */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(20261213);
+const simplex = new SimplexNoise({ random: rng });
+
+function safeStorageGet(key, fallback = null) {
+  try { const v = localStorage.getItem(key); return v === null ? fallback : v; }
+  catch { return fallback; }
+}
+function safeStorageSet(key, val) {
+  try { localStorage.setItem(key, val); } catch {}
+}
+
+/* =========================================================================
+   2. BILINGUAL i18n & REDUCED MOTION
+   ========================================================================= */
+const urlParams = new URLSearchParams(window.location.search);
+let lang = urlParams.get('lang') === 'en' ? 'en' : 'zh';
+const tr = (zh, en) => (lang === 'en' && en ? en : zh);
+
+function applyLanguage() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  document.getElementById('lang-label').textContent = lang === 'en' ? '中文' : 'EN';
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (!el.dataset.zh) el.dataset.zh = el.textContent;
+    el.textContent = lang === 'en' ? el.dataset.en : el.dataset.zh;
+  });
+  document.querySelectorAll('[data-en-placeholder]').forEach(el => {
+    if (!el.dataset.zhPlaceholder) el.dataset.zhPlaceholder = el.placeholder;
+    el.placeholder = lang === 'en' ? el.dataset.enPlaceholder : el.dataset.zhPlaceholder;
+  });
+  if (typeof refreshUI === 'function') refreshUI();
+}
+
+const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = reducedMotionMQ.matches;
+
+/* =========================================================================
+   3. VERCEL × UPSTASH ANALYTICS CLIENT (with graceful local fallback)
+   ========================================================================= */
+const analyticsState = {
+  visitorId: null,
+  sessionId: `s_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e6).toString(36)}`,
+  activeSec: 0,
+  lastTick: Date.now(),
+  started: false
+};
+
+function getTaipeiDateKey(daysAgo = 0) {
+  const d = new Date(Date.now() + 8 * 3600 * 1000 - daysAgo * 86400 * 1000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+function getLocalAnalytics() {
+  const raw = safeStorageGet('aita_local_analytics', null);
+  let data = { totalVisits: 0, visitors: [], totalSec: 0, sessions: 0, daily: {} };
+  if (raw) { try { data = { ...data, ...JSON.parse(raw) }; } catch {} }
+  return data;
+}
+function saveLocalAnalytics(data) {
+  safeStorageSet('aita_local_analytics', JSON.stringify(data));
+}
+function recordLocalVisit(vid) {
+  const d = getLocalAnalytics();
+  const today = getTaipeiDateKey(0);
+  d.totalVisits += 1;
+  d.sessions += 1;
+  if (!d.visitors.includes(vid)) d.visitors.push(vid);
+  if (!d.daily[today]) d.daily[today] = { visits: 0, uniques: [] };
+  d.daily[today].visits += 1;
+  if (!d.daily[today].uniques.includes(vid)) d.daily[today].uniques.push(vid);
+  saveLocalAnalytics(d);
+}
+function recordLocalHeartbeat(deltaSec) {
+  if (deltaSec <= 0) return;
+  const d = getLocalAnalytics();
+  d.totalSec += deltaSec;
+  saveLocalAnalytics(d);
+}
+function buildLocalAnalyticsPayload() {
+  const d = getLocalAnalytics();
+  const daily = [];
+  for (let i = 13; i >= 0; i--) {
+    const dt = getTaipeiDateKey(i);
+    const row = d.daily[dt] || { visits: 0, uniques: [] };
+    daily.push({ date: dt, visits: row.visits || 0, uniques: Array.isArray(row.uniques) ? row.uniques.length : 0 });
+  }
+  const todayRow = daily[daily.length - 1] || { visits: 0, uniques: 0 };
+  return {
+    ok: true,
+    source: 'local_fallback',
+    totalVisits: d.totalVisits,
+    uniqueVisitors: d.visitors.length,
+    avgStaySeconds: d.sessions > 0 ? Math.round(d.totalSec / d.sessions) : Math.round(analyticsState.activeSec),
+    todayVisits: todayRow.visits,
+    todayUniques: todayRow.uniques,
+    daily
+  };
+}
+
+let lastLocalFlushSec = 0;
+async function initAnalytics() {
+  let vid = safeStorageGet('aita_visitor_id', null);
+  if (!vid) {
+    vid = `v_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e9).toString(36)}`;
+    safeStorageSet('aita_visitor_id', vid);
+  }
+  analyticsState.visitorId = vid;
+  analyticsState.started = true;
+  recordLocalVisit(vid);
+
+  const postPayload = (payload, beacon = false) => {
+    const body = JSON.stringify(payload);
+    if (beacon && navigator.sendBeacon) {
+      try {
+        navigator.sendBeacon('/api/analytics', new Blob([body], { type: 'application/json' }));
+        return;
+      } catch {}
+    }
+    fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true
+    }).catch(() => {});
+  };
+
+  postPayload({ action: 'visit', visitorId: vid, sessionId: analyticsState.sessionId });
+
+  setInterval(() => {
+    const now = Date.now();
+    if (!document.hidden) {
+      analyticsState.activeSec += (now - analyticsState.lastTick) / 1000;
+    }
+    analyticsState.lastTick = now;
+    const rounded = Math.round(analyticsState.activeSec);
+    if (rounded > lastLocalFlushSec) {
+      recordLocalHeartbeat(rounded - lastLocalFlushSec);
+      lastLocalFlushSec = rounded;
+      postPayload({ action: 'heartbeat', visitorId: vid, sessionId: analyticsState.sessionId, durationSec: rounded });
+    }
+  }, 15000);
+
+  const flushLeave = () => {
+    const now = Date.now();
+    if (!document.hidden) analyticsState.activeSec += (now - analyticsState.lastTick) / 1000;
+    analyticsState.lastTick = now;
+    const rounded = Math.max(1, Math.round(analyticsState.activeSec));
+    if (rounded > lastLocalFlushSec) {
+      recordLocalHeartbeat(rounded - lastLocalFlushSec);
+      lastLocalFlushSec = rounded;
+    }
+    postPayload({ action: 'heartbeat', visitorId: vid, sessionId: analyticsState.sessionId, durationSec: rounded }, true);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushLeave();
+    else analyticsState.lastTick = Date.now();
+  });
+  window.addEventListener('pagehide', flushLeave);
+}
+
+function formatDuration(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  if (s < 60) return `${s}${tr('秒', 's')}`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}${tr('分', 'm')} ${rem}${tr('秒', 's')}`;
+}
+
+async function loadAndRenderAnalytics() {
+  const srcEl = document.getElementById('analytics-source');
+  srcEl.className = 'source-badge';
+  srcEl.textContent = tr('⏳ 正在從 Upstash Redis 同步紀錄…', '⏳ Syncing Upstash Redis...');
+  let data = null;
+  try {
+    const res = await fetch('/api/analytics?days=14', { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.source === 'upstash') data = json;
+    }
+  } catch {}
+
+  if (!data) {
+    data = buildLocalAnalyticsPayload();
+    srcEl.className = 'source-badge local';
+    srcEl.textContent = tr('🟡 本機紀錄模式（部署至 Vercel 並綁定 Upstash 即自動啟用雲端同步）', '🟡 Local mode (Link Upstash on Vercel for cloud sync)');
+  } else {
+    srcEl.className = 'source-badge';
+    srcEl.textContent = tr('🟢 Upstash Redis 雲端即時同步中', '🟢 Live Upstash Redis Synced');
+  }
+
+  document.getElementById('st-total').textContent = data.totalVisits.toLocaleString();
+  document.getElementById('st-unique').textContent = data.uniqueVisitors.toLocaleString();
+  document.getElementById('st-avg').textContent = formatDuration(data.avgStaySeconds);
+  document.getElementById('st-today').textContent = data.todayVisits.toLocaleString();
+  document.getElementById('st-today-sub').textContent = `${tr('不重複訪客', 'Unique')} ${data.todayUniques} ${tr('人', '')}`;
+
+  const daily = data.daily || [];
+  const maxV = Math.max(1, ...daily.map(d => d.visits));
+  const barsWrap = document.getElementById('daily-bars');
+  barsWrap.innerHTML = daily.map(row => {
+    const pct = Math.max(4, Math.round((row.visits / maxV) * 100));
+    const shortDate = row.date.slice(5);
+    return `<div class="bar-col" title="${row.date}: ${row.visits} 人次 / ${row.uniques} 不重複">
+      <div class="bar-val">${row.visits > 0 ? row.visits : ''}</div>
+      <div class="bar-fill" style="height:${pct}%"></div>
+      <div class="bar-lbl">${shortDate}</div>
+    </div>`;
+  }).join('');
+
+  const tbody = document.getElementById('daily-tbody');
+  tbody.innerHTML = [...daily].reverse().map(row => `
+    <tr>
+      <td style="font-family:var(--font-mono);">${row.date}</td>
+      <td><strong class="big-num" style="color:var(--coral-deep);">${row.visits}</strong></td>
+      <td>${row.uniques}</td>
+    </tr>
+  `).join('');
+}
+
+/* =========================================================================
+   4. CONSTANTS, PALETTE & WORLD GEOMETRY HELPERS
+   ========================================================================= */
+const R = 2.02;
+const SPACING = 2.28;
+const TOP = 0.65;
+const WATER_Y = -0.18;
+const SQRT3 = Math.sqrt(3);
+
+const PAL = {
+  coral: 0xdb6a41,
+  coralDark: 0xa34e34,
+  ink: 0x211d1d,
+  cream: 0xfff8f4,
+  wall: 0xf4ebdd,
+  yellow: 0xfcea8b,
+  stone: 0xc5b5a7,
+  curb: 0xe4d6c3,
+  green: 0x71806a,
+  glass: 0x86a8a6,
+  window: 0xa8c4c2,
+  wood: 0xb48560,
+  teal: 0x3e7c8c,
+  plant1: 0x9cc27a,
+  plant2: 0x8db86f,
+  plant3: 0x728f5f,
+  pink: 0xf2b5c6,
+  mint: 0x58a6a6,
+  periwinkle: 0x6f7fb5,
+  glow: 0xffc777
+};
+
+function axialToWorld(q, r) {
+  return {
+    x: SQRT3 * SPACING * (q + r / 2),
+    z: 1.5 * SPACING * r
+  };
+}
+
+// Pointy-top hex vertices (angle 30°, 90°, 150°, 210°, 270°, 330° -> vertices at ±z)
+function hexVertex(cx, cz, rad, i) {
+  const a = (Math.PI / 3) * i + Math.PI / 6;
+  return { x: cx + Math.cos(a) * rad, z: cz + Math.sin(a) * rad };
+}
+function hexEdgeMidpoint(cx, cz, rad, i) {
+  const v0 = hexVertex(cx, cz, rad, i);
+  const v1 = hexVertex(cx, cz, rad, (i + 1) % 6);
+  return { x: (v0.x + v1.x) * 0.5, z: (v0.z + v1.z) * 0.5 };
+}
+
+// Day/Night Keyframes (Exact spec)
+const DAY_KEYS = [
+  [0,    0x1e2c58, 0x3f4f80, 0xb4c2ff, 1.15, 0x94a2d8, 0x64566a, 1.85, 1.00, 0x5a88b2],
+  [300,  0x26365f, 0x4c5688, 0xb8c4ff, 1.00, 0x96a4da, 0x66586c, 1.85, 1.00, 0x5c8ab4],
+  [360,  0x7f8fc4, 0xf6c3a6, 0xffb48a, 1.30, 0xf3c6b5, 0x6b5a5a, 1.10, 0.55, 0x8fb7c4],
+  [450,  0xa9d1ea, 0xfbe6d3, 0xffe2c4, 2.40, 0xeaf2f6, 0x8a7a68, 1.25, 0.00, 0x9fcfd6],
+  [720,  0x9fd0ec, 0xf4eee3, 0xfff1de, 2.90, 0xeef6fa, 0x8f8270, 1.35, 0.00, 0xa9d8db],
+  [960,  0xa6cfe6, 0xf8e7d2, 0xffe3c0, 2.50, 0xf1efe8, 0x8a7a66, 1.25, 0.00, 0x9fcbd2],
+  [1065, 0x8b8fc4, 0xf7b98f, 0xff9f6a, 1.80, 0xf6d2bc, 0x7d6660, 1.20, 0.30, 0x93a9bd],
+  [1140, 0x5a5e9e, 0xd99aa6, 0xff9a7a, 1.30, 0xc0b2e0, 0x655868, 1.35, 0.75, 0x6a7cab],
+  [1260, 0x22325f, 0x445488, 0xc0ccff, 1.20, 0x98a8dc, 0x685a6e, 1.90, 1.00, 0x5a88b2],
+  [1440, 0x1e2c58, 0x3f4f80, 0xb4c2ff, 1.15, 0x94a2d8, 0x64566a, 1.85, 1.00, 0x5a88b2]
+];
+
+/* =========================================================================
+   5. PROCEDURAL CANVAS TEXTURES (Ground, Rim Band, Carry Badges)
+   ========================================================================= */
+function makeGroundTexture(kind) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f3eadf';
+  ctx.fillRect(0, 0, 256, 256);
+
+  if (kind === 'brick') {
+    ctx.strokeStyle = 'rgba(155, 132, 110, 0.24)';
+    ctx.lineWidth = 2;
+    const rows = 8, cols = 4;
+    const rh = 256 / rows, cw = 256 / cols;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (cw * 0.5);
+      for (let col = -1; col <= cols; col++) {
+        const shade = 236 + Math.floor(rng() * 14);
+        ctx.fillStyle = `rgb(${shade}, ${shade - 9}, ${shade - 20})`;
+        ctx.fillRect(col * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+        ctx.strokeRect(col * cw + off + 1, r * rh + 1, cw - 2, rh - 2);
+      }
+    }
+  } else if (kind === 'speckle') {
+    ctx.fillStyle = '#f1e7db';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 650; i++) {
+      const x = rng() * 256, y = rng() * 256, rad = 1 + rng() * 2.8;
+      ctx.fillStyle = rng() > 0.5 ? 'rgba(176,154,132,0.22)' : 'rgba(255,252,247,0.55)';
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = '#f2e9de';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 16; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(196,178,158,0.16)' : 'rgba(255,252,247,0.26)';
+      ctx.fillRect(0, i * 16, 256, 8);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeBandTexture(hexColor) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = hexColor;
+  ctx.fillRect(0, 0, 256, 64);
+  ctx.fillStyle = 'rgba(255,248,244,0.26)';
+  for (let x = 0; x < 256; x += 32) {
+    ctx.beginPath();
+    ctx.moveTo(x, 64); ctx.lineTo(x + 16, 12); ctx.lineTo(x + 32, 64);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(0, 0, 256, 10);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const badgeTexCache = new Map();
+function makeCarryBadgeTexture(kind) {
+  if (badgeTexCache.has(kind)) return badgeTexCache.get(kind);
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  // White disc + coral ring
+  ctx.fillStyle = '#fff8f4';
+  ctx.beginPath(); ctx.arc(64, 64, 54, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 10; ctx.strokeStyle = '#db6a41';
+  ctx.stroke();
+
+  // Ink line icon inside
+  ctx.strokeStyle = '#211d1d'; ctx.fillStyle = '#211d1d';
+  ctx.lineWidth = 5.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  if (kind === 'book') {
+    ctx.strokeRect(38, 38, 52, 52);
+    ctx.beginPath(); ctx.moveTo(64, 38); ctx.lineTo(64, 90); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(45, 52); ctx.lineTo(57, 52); ctx.moveTo(71, 52); ctx.lineTo(83, 52); ctx.stroke();
+  } else if (kind === 'laptop') {
+    ctx.strokeRect(40, 40, 48, 32);
+    ctx.beginPath(); ctx.moveTo(32, 82); ctx.lineTo(96, 82); ctx.lineTo(88, 72); ctx.lineTo(40, 72); ctx.closePath(); ctx.stroke();
+  } else if (kind === 'chip') {
+    ctx.strokeRect(44, 44, 40, 40);
+    for (let i = 0; i < 3; i++) {
+      const p = 52 + i * 12;
+      ctx.beginPath();
+      ctx.moveTo(p, 34); ctx.lineTo(p, 44);
+      ctx.moveTo(p, 84); ctx.lineTo(p, 94);
+      ctx.moveTo(34, p); ctx.lineTo(44, p);
+      ctx.moveTo(84, p); ctx.lineTo(94, p);
+      ctx.stroke();
+    }
+  } else if (kind === 'trophy') {
+    ctx.beginPath();
+    ctx.moveTo(42, 38); ctx.lineTo(86, 38); ctx.lineTo(80, 62);
+    ctx.quadraticCurveTo(64, 76, 48, 62); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(64, 69); ctx.lineTo(64, 86); ctx.moveTo(48, 86); ctx.lineTo(80, 86); ctx.stroke();
+  } else if (kind === 'globe') {
+    ctx.beginPath(); ctx.arc(64, 64, 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(64, 64, 12, 26, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(38, 64); ctx.lineTo(90, 64); ctx.stroke();
+  } else if (kind === 'report') {
+    ctx.strokeRect(42, 36, 44, 56);
+    ctx.beginPath(); ctx.moveTo(52, 52); ctx.lineTo(76, 52); ctx.moveTo(52, 65); ctx.lineTo(76, 65); ctx.moveTo(52, 78); ctx.lineTo(68, 78); ctx.stroke();
+  } else {
+    // lunchbox
+    ctx.strokeRect(38, 48, 52, 36);
+    ctx.beginPath(); ctx.arc(64, 48, 14, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(38, 64); ctx.lineTo(90, 64); ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  badgeTexCache.set(kind, tex);
+  return tex;
+}
+
+/* =========================================================================
+   6. INSTANCED BUILDING KIT & 15 ARCHETYPES
+   ========================================================================= */
+function createBaseGeometries() {
+  const prism = new THREE.CylinderGeometry(0.5, 0.5, 1, 3);
+  prism.rotateZ(Math.PI / 2);
+  const hip = new THREE.ConeGeometry(0.72, 1, 4);
+  hip.rotateY(Math.PI / 4);
+  const dome = new THREE.SphereGeometry(0.5, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+
+  return {
+    box: new THREE.BoxGeometry(1, 1, 1),
+    rbox: new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
+    cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 14),
+    cone: new THREE.ConeGeometry(0.5, 1, 12),
+    sphere: new THREE.SphereGeometry(0.5, 14, 12),
+    ico: new THREE.IcosahedronGeometry(0.5, 1),
+    dome,
+    torus: new THREE.TorusGeometry(0.4, 0.12, 10, 18),
+    prism,
+    hip,
+    glowbox: new THREE.BoxGeometry(1, 1, 1),
+    glowsphere: new THREE.SphereGeometry(0.5, 12, 10)
+  };
+}
+
+class KitBuilder {
+  constructor() {
+    this.buckets = new Map();
+    this.tags = new Map(); // tag -> [{ kind, idx, baseColor }]
+    this._m = new THREE.Matrix4();
+    this._q = new THREE.Quaternion();
+    this._e = new THREE.Euler();
+    this._p = new THREE.Vector3();
+    this._s = new THREE.Vector3();
+  }
+  add(kind, pos, scale, rot, color, tag = null, isLOD = false) {
+    const key = isLOD ? `${kind}_lod` : kind;
+    if (!this.buckets.has(key)) this.buckets.set(key, []);
+    const arr = this.buckets.get(key);
+    const j = () => 1 + (rng() * 2 - 1) * 0.0072; // anti z-fighting jitter
+    this._p.set(pos[0], pos[1], pos[2]);
+    this._s.set(scale[0] * j(), scale[1] * j(), scale[2] * j());
+    this._e.set(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0);
+    this._q.setFromEuler(this._e);
+    this._m.compose(this._p, this._q, this._s);
+    const idx = arr.length;
+    const col = new THREE.Color(color);
+    arr.push({ matrix: this._m.clone(), color: col, tag });
+    if (tag) {
+      if (!this.tags.has(tag)) this.tags.set(tag, []);
+      this.tags.get(tag).push({ key, idx, baseColor: col.clone() });
+    }
+  }
+  // Transform-aware helper for unit-space archetypes
+  addLocal(kind, rootPos, rootScale, rootRotY, lp, ls, lr, color, tag, isLOD = false) {
+    const cos = Math.cos(rootRotY), sin = Math.sin(rootRotY);
+    const rx = (lp[0] * cos - lp[2] * sin) * rootScale;
+    const rz = (lp[0] * sin + lp[2] * cos) * rootScale;
+    const pos = [rootPos[0] + rx, rootPos[1] + lp[1] * rootScale, rootPos[2] + rz];
+    const scale = [ls[0] * rootScale, ls[1] * rootScale, ls[2] * rootScale];
+    const rot = [lr ? lr[0] : 0, (lr ? lr[1] : 0) - rootRotY, lr ? lr[2] : 0];
+    this.add(kind, pos, scale, rot, color, tag, isLOD);
+  }
+  build(scene, baseGeos, solidMat, glowMat) {
+    const meshes = new Map();
+    const lodMeshes = [];
+    for (const [key, list] of this.buckets.entries()) {
+      const isLOD = key.endsWith('_lod');
+      const kind = isLOD ? key.slice(0, -4) : key;
+      const geo = baseGeos[kind];
+      const isGlow = kind === 'glowbox' || kind === 'glowsphere';
+      const mat = isGlow ? glowMat : solidMat;
+      const im = new THREE.InstancedMesh(geo, mat, list.length);
+      im.castShadow = !isGlow && !isLOD;
+      im.receiveShadow = !isGlow;
+      for (let i = 0; i < list.length; i++) {
+        im.setMatrixAt(i, list[i].matrix);
+        im.setColorAt(i, list[i].color);
+      }
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.userData.kind = key;
+      im.userData.records = list;
+      scene.add(im);
+      meshes.set(key, im);
+      if (isLOD) lodMeshes.push(im);
+    }
+    return { meshes, lodMeshes };
+  }
+}
+
+// 15 Archetypes designed in unit space (base ±0.5, height 0..1.5)
+function placeArchetype(kit, model, pos, sc, rotY, accentHex, tag) {
+  const accent = new THREE.Color(accentHex).getHex();
+  const P = (k, lp, ls, lr, col) => kit.addLocal(k, pos, sc, rotY, lp, ls, lr, col, tag);
+
+  // Subtle clay plinth under every model
+  P('rbox', [0, 0.03, 0], [0.96, 0.06, 0.96], null, PAL.curb);
+
+  switch (model) {
+    case 'hall': {
+      // Main Civic / College Hall + Clocktower
+      P('rbox', [0, 0.34, 0.04], [0.86, 0.56, 0.68], null, PAL.wall);
+      P('hip', [0, 0.78, 0.04], [0.94, 0.34, 0.76], null, accent);
+      P('rbox', [0, 0.62, 0.04], [0.92, 0.05, 0.74], null, PAL.coralDark);
+      // Clock tower
+      P('rbox', [0.24, 0.88, -0.08], [0.28, 0.68, 0.28], null, PAL.cream);
+      P('hip', [0.24, 1.32, -0.08], [0.34, 0.24, 0.34], null, PAL.coralDark);
+      P('glowsphere', [0.24, 1.04, 0.06], [0.14, 0.14, 0.05], null, PAL.yellow);
+      // Columns + entrance + windows
+      for (let i = -1; i <= 1; i += 2) {
+        P('cylinder', [i * 0.24, 0.28, 0.39], [0.06, 0.42, 0.06], null, PAL.cream);
+      }
+      P('rbox', [0, 0.20, 0.37], [0.20, 0.30, 0.05], null, PAL.wood);
+      P('glowbox', [-0.26, 0.42, 0.38], [0.16, 0.15, 0.04], null, PAL.window);
+      P('glowbox', [0.0, 0.44, 0.38], [0.16, 0.13, 0.04], null, PAL.window);
+      P('glowbox', [-0.26, 0.42, -0.30], [0.16, 0.15, 0.04], null, PAL.window);
+      break;
+    }
+    case 'classroom': {
+      // Open-front miniature classroom with blackboard, desks & tiny students
+      P('rbox', [0, 0.24, -0.26], [0.84, 0.42, 0.10], null, PAL.wall);
+      P('rbox', [-0.38, 0.24, 0.04], [0.08, 0.42, 0.56], null, PAL.wall);
+      P('rbox', [0, 0.47, -0.02], [0.88, 0.06, 0.68], null, accent);
+      // Blackboard
+      P('box', [0, 0.28, -0.20], [0.54, 0.22, 0.03], null, PAL.green);
+      // 4 mini desks + stools
+      for (const dx of [-0.18, 0.18]) {
+        for (const dz of [0.04, 0.26]) {
+          P('rbox', [dx, 0.13, dz], [0.22, 0.05, 0.14], null, PAL.wood);
+          P('sphere', [dx, 0.21, dz + 0.03], [0.08, 0.08, 0.08], null, PAL.yellow);
+        }
+      }
+      P('glowbox', [0, 0.41, -0.18], [0.42, 0.03, 0.04], null, PAL.yellow);
+      break;
+    }
+    case 'clinic': {
+      // Modern Lab / Med-AI Clinic with dome sensor & glowing windows
+      P('rbox', [0, 0.30, 0], [0.82, 0.50, 0.72], null, PAL.cream);
+      P('rbox', [0, 0.57, 0], [0.86, 0.06, 0.76], null, accent);
+      P('dome', [0, 0.60, -0.06], [0.46, 0.34, 0.46], null, PAL.glass);
+      // Cross / radar emblem
+      P('box', [0, 0.38, 0.37], [0.22, 0.07, 0.04], null, PAL.coral);
+      P('box', [0, 0.38, 0.37], [0.07, 0.22, 0.04], null, PAL.coral);
+      P('glowbox', [-0.26, 0.28, 0.36], [0.16, 0.18, 0.04], null, PAL.window);
+      P('glowbox', [0.26, 0.28, 0.36], [0.16, 0.18, 0.04], null, PAL.window);
+      P('glowsphere', [0, 0.80, -0.06], [0.11, 0.11, 0.11], null, PAL.yellow);
+      break;
+    }
+    case 'bus': {
+      // Bus stop shelter + clay shuttle bus
+      P('rbox', [-0.26, 0.24, -0.22], [0.36, 0.34, 0.18], null, PAL.glass);
+      P('rbox', [-0.26, 0.43, -0.18], [0.44, 0.05, 0.28], null, accent);
+      // Clay Bus
+      P('rbox', [0.10, 0.23, 0.16], [0.64, 0.28, 0.30], null, accent);
+      P('glowbox', [0.12, 0.27, 0.31], [0.48, 0.11, 0.03], null, PAL.window);
+      P('glowbox', [0.42, 0.18, 0.16], [0.03, 0.08, 0.22], null, PAL.yellow);
+      for (const wx of [-0.08, 0.28]) {
+        P('cylinder', [wx, 0.10, 0.31], [0.11, 0.05, 0.11], [Math.PI / 2, 0, 0], PAL.ink);
+        P('cylinder', [wx, 0.10, 0.01], [0.11, 0.05, 0.11], [Math.PI / 2, 0, 0], PAL.ink);
+      }
+      break;
+    }
+    case 'bike': {
+      // Bike rack / Maker station
+      P('rbox', [0, 0.28, -0.24], [0.76, 0.05, 0.34], [0.15, 0, 0], accent);
+      P('cylinder', [-0.32, 0.17, -0.26], [0.04, 0.26, 0.04], null, PAL.stone);
+      P('cylinder', [0.32, 0.17, -0.26], [0.04, 0.26, 0.04], null, PAL.stone);
+      for (let i = -1; i <= 1; i++) {
+        const bx = i * 0.24;
+        P('torus', [bx, 0.15, 0.04], [0.22, 0.22, 0.22], [0, Math.PI / 2, 0], PAL.ink);
+        P('torus', [bx, 0.15, 0.26], [0.22, 0.22, 0.22], [0, Math.PI / 2, 0], PAL.ink);
+        P('box', [bx, 0.22, 0.15], [0.04, 0.05, 0.26], null, i === 0 ? PAL.coral : PAL.teal);
+      }
+      P('glowsphere', [0, 0.35, -0.20], [0.09, 0.09, 0.09], null, PAL.yellow);
+      break;
+    }
+    case 'court': {
+      // Basketball / Sports court
+      P('rbox', [0, 0.07, 0], [0.88, 0.04, 0.72], null, PAL.coral);
+      P('box', [0, 0.092, 0], [0.03, 0.01, 0.68], null, PAL.cream);
+      P('torus', [0, 0.095, 0], [0.32, 0.32, 0.1], [Math.PI / 2, 0, 0], PAL.cream);
+      for (const sx of [-0.40, 0.40]) {
+        P('cylinder', [sx, 0.26, 0], [0.04, 0.38, 0.04], null, PAL.stone);
+        P('box', [sx * 0.9, 0.40, 0], [0.03, 0.16, 0.22], null, PAL.cream);
+        P('torus', [sx * 0.80, 0.36, 0], [0.10, 0.10, 0.10], [Math.PI / 2, 0, 0], PAL.coralDark);
+      }
+      P('sphere', [0.08, 0.15, 0.12], [0.10, 0.10, 0.10], null, 0xe87b35);
+      break;
+    }
+    case 'garden': {
+      // Flower / Nutrition / Arts Garden
+      P('rbox', [-0.20, 0.11, -0.14], [0.40, 0.10, 0.34], null, PAL.wood);
+      P('rbox', [0.22, 0.11, 0.16], [0.38, 0.10, 0.34], null, PAL.wood);
+      P('box', [-0.20, 0.16, -0.14], [0.34, 0.04, 0.28], null, PAL.plant2);
+      P('box', [0.22, 0.16, 0.16], [0.32, 0.04, 0.28], null, PAL.plant1);
+      const flCols = [PAL.pink, PAL.yellow, PAL.coral, PAL.cream];
+      for (let i = 0; i < 6; i++) {
+        P('ico', [-0.30 + (i % 3) * 0.10, 0.22, -0.20 + Math.floor(i / 3) * 0.12], [0.08, 0.08, 0.08], null, flCols[i % 4]);
+      }
+      // Small greenhouse arch
+      P('dome', [0.20, 0.18, -0.18], [0.34, 0.32, 0.34], null, PAL.glass);
+      P('glowsphere', [0.20, 0.25, -0.18], [0.10, 0.10, 0.10], null, PAL.yellow);
+      break;
+    }
+    case 'river': {
+      // Digital twin river channel + arched footbridge
+      P('box', [0, 0.07, 0], [0.90, 0.03, 0.34], null, PAL.teal);
+      P('rbox', [0, 0.10, -0.32], [0.88, 0.08, 0.24], null, PAL.plant1);
+      P('rbox', [0, 0.10, 0.32], [0.88, 0.08, 0.24], null, PAL.plant2);
+      // Arched mini bridge
+      for (let i = -2; i <= 2; i++) {
+        const arch = Math.cos(i * 0.45) * 0.09;
+        P('rbox', [0, 0.14 + arch, i * 0.11], [0.28, 0.04, 0.10], null, PAL.wood);
+      }
+      P('ico', [-0.30, 0.28, -0.30], [0.22, 0.24, 0.22], null, PAL.plant3);
+      P('cylinder', [-0.30, 0.16, -0.30], [0.05, 0.14, 0.05], null, PAL.wood);
+      P('glowsphere', [0.26, 0.26, 0.28], [0.09, 0.09, 0.09], null, PAL.yellow);
+      break;
+    }
+    case 'stage': {
+      // Award / Demo / Student Assoc Stage
+      P('rbox', [0, 0.14, 0], [0.86, 0.16, 0.66], null, PAL.wood);
+      P('rbox', [0, 0.42, -0.26], [0.82, 0.44, 0.08], null, accent);
+      P('glowbox', [0, 0.44, -0.21], [0.58, 0.26, 0.04], null, PAL.yellow);
+      // Side speakers + trophy podium
+      P('rbox', [-0.36, 0.30, 0.06], [0.12, 0.20, 0.14], null, PAL.ink);
+      P('rbox', [0.36, 0.30, 0.06], [0.12, 0.20, 0.14], null, PAL.ink);
+      P('cylinder', [0, 0.30, 0.06], [0.12, 0.16, 0.12], null, PAL.cream);
+      P('glowsphere', [0, 0.44, 0.06], [0.12, 0.14, 0.12], null, PAL.yellow);
+      break;
+    }
+    case 'pavilion': {
+      // Open-air Pavilion / Booth
+      for (const px of [-0.30, 0.30]) {
+        for (const pz of [-0.26, 0.26]) {
+          P('cylinder', [px, 0.28, pz], [0.06, 0.44, 0.06], null, PAL.wood);
+        }
+      }
+      P('hip', [0, 0.64, 0], [0.92, 0.30, 0.84], null, accent);
+      P('rbox', [0, 0.18, 0], [0.38, 0.12, 0.28], null, PAL.cream);
+      P('glowsphere', [0, 0.48, 0], [0.11, 0.11, 0.11], null, PAL.yellow);
+      break;
+    }
+    case 'book': {
+      // Giant Symbolic Open Book / Archive
+      P('rbox', [0, 0.14, 0], [0.76, 0.12, 0.56], null, accent);
+      P('rbox', [-0.18, 0.28, 0], [0.36, 0.18, 0.50], [0, 0, -0.18], PAL.cream);
+      P('rbox', [0.18, 0.28, 0], [0.36, 0.18, 0.50], [0, 0, 0.18], PAL.cream);
+      P('box', [0, 0.22, 0.26], [0.06, 0.14, 0.08], null, PAL.coral);
+      P('glowbox', [0, 0.42, 0], [0.14, 0.06, 0.32], null, PAL.yellow);
+      break;
+    }
+    case 'coin': {
+      // Giant Symbolic FinTech / Grant Coins
+      P('cylinder', [-0.12, 0.14, 0.06], [0.46, 0.12, 0.46], null, 0xe8b948);
+      P('cylinder', [-0.10, 0.26, 0.04], [0.44, 0.12, 0.44], null, PAL.yellow);
+      P('cylinder', [0.18, 0.44, -0.06], [0.46, 0.10, 0.46], [Math.PI / 2, 0.4, 0], 0xe8b948);
+      P('glowsphere', [0.18, 0.44, -0.06], [0.14, 0.14, 0.14], null, PAL.yellow);
+      break;
+    }
+    case 'clock': {
+      // Giant Symbolic Clock / Monitoring Tower
+      P('rbox', [0, 0.40, 0], [0.44, 0.68, 0.44], null, PAL.wall);
+      P('hip', [0, 0.90, 0], [0.54, 0.32, 0.54], null, accent);
+      P('cylinder', [0, 0.54, 0.23], [0.28, 0.04, 0.28], [Math.PI / 2, 0, 0], PAL.cream);
+      P('glowsphere', [0, 0.54, 0.25], [0.18, 0.18, 0.04], null, PAL.yellow);
+      P('box', [0.04, 0.57, 0.27], [0.03, 0.10, 0.02], [0, 0, -0.4], PAL.ink);
+      break;
+    }
+    case 'globe': {
+      // Giant Symbolic Globe / Geo-AI Sphere
+      P('cylinder', [0, 0.12, 0], [0.42, 0.12, 0.42], null, PAL.wood);
+      P('cylinder', [0, 0.24, 0], [0.10, 0.18, 0.10], null, PAL.stone);
+      P('torus', [0, 0.56, 0], [0.64, 0.64, 0.3], [0, 0.3, 0.3], PAL.coralDark);
+      P('sphere', [0, 0.56, 0], [0.48, 0.48, 0.48], null, PAL.teal);
+      P('ico', [0.10, 0.62, 0.14], [0.22, 0.18, 0.18], null, PAL.plant1);
+      P('ico', [-0.12, 0.50, 0.14], [0.18, 0.20, 0.16], null, PAL.plant2);
+      P('glowsphere', [0, 0.86, 0], [0.10, 0.10, 0.10], null, PAL.yellow);
+      break;
+    }
+    default: {
+      // Cozy Clay House (wall #f4ebdd, coral hip roof, eaves #a34e34, window #a8c4c2)
+      P('rbox', [0, 0.27, 0], [0.74, 0.44, 0.64], null, PAL.wall);
+      P('rbox', [0, 0.50, 0], [0.80, 0.05, 0.70], null, PAL.coralDark);
+      P('hip', [0, 0.72, 0], [0.84, 0.40, 0.74], null, PAL.coral);
+      P('rbox', [0.22, 0.78, -0.14], [0.12, 0.24, 0.12], null, PAL.stone);
+      P('rbox', [0, 0.18, 0.33], [0.16, 0.26, 0.04], null, PAL.wood);
+      P('glowbox', [-0.21, 0.30, 0.33], [0.15, 0.15, 0.04], null, PAL.window);
+      P('glowbox', [0.21, 0.30, 0.33], [0.15, 0.15, 0.04], null, PAL.window);
+      break;
+    }
+  }
+}
+
+// Island Perimeter Trees (distinct species per island)
+function placeIslandTree(kit, species, x, y, z, scale = 1) {
+  const s = scale * (0.85 + rng() * 0.3);
+  if (species === 'pine') {
+    kit.add('cylinder', [x, y + 0.12 * s, z], [0.07 * s, 0.24 * s, 0.07 * s], null, PAL.wood);
+    kit.add('cone', [x, y + 0.32 * s, z], [0.34 * s, 0.34 * s, 0.34 * s], null, PAL.plant3);
+    kit.add('cone', [x, y + 0.50 * s, z], [0.26 * s, 0.30 * s, 0.26 * s], null, PAL.plant2);
+    kit.add('cone', [x, y + 0.66 * s, z], [0.17 * s, 0.24 * s, 0.17 * s], null, PAL.plant1);
+  } else if (species === 'cherry') {
+    kit.add('cylinder', [x, y + 0.18 * s, z], [0.08 * s, 0.36 * s, 0.08 * s], null, PAL.wood);
+    kit.add('ico', [x, y + 0.44 * s, z], [0.38 * s, 0.30 * s, 0.38 * s], null, PAL.pink);
+    kit.add('ico', [x + 0.12 * s, y + 0.38 * s, z + 0.08 * s], [0.24 * s, 0.22 * s, 0.24 * s], null, 0xf7cbd7);
+  } else if (species === 'fruit') {
+    kit.add('cylinder', [x, y + 0.17 * s, z], [0.08 * s, 0.34 * s, 0.08 * s], null, PAL.wood);
+    kit.add('ico', [x, y + 0.42 * s, z], [0.36 * s, 0.34 * s, 0.36 * s], null, PAL.plant2);
+    kit.add('sphere', [x + 0.12 * s, y + 0.42 * s, z + 0.10 * s], [0.07 * s, 0.07 * s, 0.07 * s], null, PAL.coral);
+    kit.add('sphere', [x - 0.10 * s, y + 0.48 * s, z - 0.08 * s], [0.07 * s, 0.07 * s, 0.07 * s], null, PAL.yellow);
+  } else if (species === 'palm') {
+    kit.add('cylinder', [x, y + 0.24 * s, z], [0.07 * s, 0.48 * s, 0.07 * s], [0.12, rng() * 6, 0.08], PAL.wood);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      kit.add('box', [x + Math.cos(a) * 0.14 * s, y + 0.48 * s, z + Math.sin(a) * 0.14 * s], [0.28 * s, 0.04 * s, 0.10 * s], [0, -a, -0.35], PAL.plant1);
+    }
+  } else if (species === 'willow') {
+    kit.add('cylinder', [x, y + 0.20 * s, z], [0.08 * s, 0.40 * s, 0.08 * s], null, PAL.wood);
+    kit.add('dome', [x, y + 0.34 * s, z], [0.42 * s, 0.42 * s, 0.42 * s], null, PAL.plant1);
+    kit.add('cylinder', [x, y + 0.26 * s, z], [0.36 * s, 0.22 * s, 0.36 * s], null, PAL.plant2);
+  } else {
+    kit.add('cylinder', [x, y + 0.17 * s, z], [0.08 * s, 0.34 * s, 0.08 * s], null, PAL.wood);
+    kit.add('ico', [x, y + 0.42 * s, z], [0.36 * s, 0.34 * s, 0.36 * s], null, PAL.plant1);
+    kit.add('ico', [x - 0.10 * s, y + 0.36 * s, z + 0.10 * s], [0.24 * s, 0.24 * s, 0.24 * s], null, PAL.plant3);
+  }
+}
+
+/* =========================================================================
+   7. MAIN APPLICATION INITIALIZATION (Wrapped in try/catch)
+   ========================================================================= */
+let refreshUI = () => {};
+
+async function main() {
+  const loadEl = document.getElementById('loading');
+  const loadFill = document.getElementById('load-fill');
+  const loadErr = document.getElementById('load-error');
+  const setProgress = (p) => { loadFill.style.width = `${p}%`; };
+
+  try {
+    setProgress(15);
+    const stage = document.getElementById('stage');
+    const labelLayer = document.getElementById('label-layer');
+    const isMobile = () => window.innerWidth <= 800;
+
+    /* --- Renderer --- */
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    const updatePixelRatio = () => renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile() ? 1.4 : 1.75));
+    updatePixelRatio();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    stage.appendChild(renderer.domElement);
+
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0';
+    labelRenderer.domElement.style.left = '0';
+    labelRenderer.domElement.style.pointerEvents = 'none';
+    labelLayer.appendChild(labelRenderer.domElement);
+
+    /* --- Scene, Camera, Controls --- */
+    const scene = new THREE.Scene();
+    const fog = new THREE.Fog(0xf4eee3, 42, 150);
+    scene.fog = fog;
+
+    const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.3, 320);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.enablePan = false; // Desktop disabled; enabled dynamically on touch for 1-finger pan!
+    controls.screenSpacePanning = false; // Horizontal XZ panning on touch!
+    controls.touches = {
+      ONE: THREE.TOUCH.PAN,
+      TWO: THREE.TOUCH.DOLLY_ROTATE
+    };
+    controls.minPolarAngle = THREE.MathUtils.degToRad(25);
+    controls.maxPolarAngle = THREE.MathUtils.degToRad(70);
+    controls.minDistance = 3;
+    controls.maxDistance = 70;
+
+    // Compute city center from 12 islands
+    const islandMap = new Map();
+    let sumX = 0, sumZ = 0;
+    for (const isl of DATA.islands) {
+      const w = axialToWorld(isl.q, isl.r);
+      isl.wx = w.x; isl.wz = w.z;
+      sumX += w.x; sumZ += w.z;
+      islandMap.set(isl.id, isl);
+    }
+    const cityCenter = new THREE.Vector3(sumX / DATA.islands.length, TOP, sumZ / DATA.islands.length);
+
+    function getOverviewPose() {
+      const asp = window.innerWidth / window.innerHeight;
+      const dist = asp > 1.35 ? 28.5 : (asp > 0.85 ? 38 : 56);
+      const dir = new THREE.Vector3(0.24, 0.33, 0.87).normalize();
+      return {
+        target: cityCenter.clone(),
+        pos: cityCenter.clone().addScaledVector(dir, dist)
+      };
+    }
+    const initPose = getOverviewPose();
+    camera.position.copy(initPose.pos);
+    controls.target.copy(initPose.target);
+    controls.update();
+
+    /* --- Sky Shader --- */
+    const skyUniforms = {
+      uTop: { value: new THREE.Color(0x9fd0ec) },
+      uHorizon: { value: new THREE.Color(0xf4eee3) },
+      uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() },
+      uSun: { value: new THREE.Color(0xfff1de) },
+      uNight: { value: 0.0 }
+    };
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: skyUniforms,
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTop;
+        uniform vec3 uHorizon;
+        uniform vec3 uSunDir;
+        uniform vec3 uSun;
+        uniform float uNight;
+        varying vec3 vDir;
+        float hash31(vec3 p) {
+          p = fract(p * 0.1031);
+          p += dot(p, p.yzx + 33.33);
+          return fract((p.x + p.y) * p.z);
+        }
+        void main() {
+          vec3 d = normalize(vDir);
+          vec3 col = mix(uHorizon, uTop, smoothstep(-0.02, 0.55, d.y));
+          float halo = pow(max(dot(d, normalize(uSunDir)), 0.0), 18.0) * 0.35;
+          col += uSun * halo;
+          if (uNight > 0.02 && d.y > 0.04) {
+            float st = hash31(floor(d * 180.0));
+            if (st > 0.9965) {
+              float tw = smoothstep(0.9965, 1.0, st);
+              col += vec3(0.95, 0.97, 1.0) * tw * uNight * smoothstep(0.04, 0.25, d.y);
+            }
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(170, 32, 20), skyMat);
+    scene.add(skyMesh);
+
+    /* --- Lights (Sun only casts shadow) --- */
+    const hemiLight = new THREE.HemisphereLight(0xeef6fa, 0x8f8270, 1.3);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1de, 2.8);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -20;
+    sunLight.shadow.camera.right = 20;
+    sunLight.shadow.camera.top = 22;
+    sunLight.shadow.camera.bottom = -22;
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 90;
+    sunLight.shadow.bias = -0.0006;
+    sunLight.shadow.normalBias = 0.045;
+    sunLight.shadow.radius = 3;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+    sunLight.target.position.copy(cityCenter);
+
+    const fillLight = new THREE.DirectionalLight(0xbfd6ff, 0.35);
+    fillLight.position.set(-18, 14, -14);
+    scene.add(fillLight);
+
+    /* --- Water Shader (used for sea + island sidewalls) --- */
+    const waterUniforms = THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      {
+        uTime: { value: 0 },
+        uShallow: { value: new THREE.Color(0xa4d4da) },
+        uDeep: { value: new THREE.Color(0x6fa9b8) },
+        uCenter: { value: new THREE.Vector2(cityCenter.x, cityCenter.z) }
+      }
+    ]);
+    const waterMat = new THREE.ShaderMaterial({
+      fog: true,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      uniforms: waterUniforms,
+      vertexShader: `
+        #include <fog_pars_vertex>
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vec4 mvPosition = viewMatrix * wp;
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }
+      `,
+      fragmentShader: `
+        #include <fog_pars_fragment>
+        uniform float uTime;
+        uniform vec3 uShallow;
+        uniform vec3 uDeep;
+        uniform vec2 uCenter;
+        varying vec3 vWorldPos;
+        void main() {
+          vec2 p = vWorldPos.xz;
+          float d = length(p - uCenter);
+          float w1 = sin(p.x * 0.55 + uTime * 0.9 + sin(p.y * 0.35)) * 0.5 + 0.5;
+          float w2 = sin(p.y * 0.65 - uTime * 0.7 + cos(p.x * 0.45)) * 0.5 + 0.5;
+          float wave = (w1 + w2) * 0.5;
+          float depthT = clamp((d - 8.0) / 36.0, 0.0, 1.0);
+          vec3 col = mix(uShallow, uDeep, clamp(depthT * 0.85 + wave * 0.18, 0.0, 1.0));
+          float sp = pow(max(0.0, sin(p.x * 2.1 + uTime * 1.6) * sin(p.y * 2.3 - uTime * 1.2)), 14.0);
+          col += vec3(0.95, 0.98, 1.0) * sp * 0.25 * (1.0 - depthT * 0.6);
+          gl_FragColor = vec4(col, 1.0);
+          #include <fog_fragment>
+        }
+      `
+    });
+    const seaMesh = new THREE.Mesh(new THREE.CircleGeometry(160, 64), waterMat);
+    seaMesh.rotation.x = -Math.PI / 2;
+    seaMesh.position.y = WATER_Y;
+    scene.add(seaMesh);
+
+    setProgress(30);
+
+    /* --- Basin Terrain, Distant Trees, Mountain Rings, Clouds & Sea Props --- */
+    function buildEnvironment() {
+      // 170x170 Basin Terrain
+      const tGeo = new THREE.PlaneGeometry(170, 170, 160, 160);
+      tGeo.rotateX(-Math.PI / 2);
+      const pos = tGeo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const cRiver = new THREE.Color(0x8fb3ad);
+      const cSand = new THREE.Color(0xd9c9a3);
+      const cField = new THREE.Color(0xaec493);
+      const cGrass = new THREE.Color(0xa3b986);
+      const cForest = new THREE.Color(0x6f8a62);
+      const cRock = new THREE.Color(0xb2a38d);
+      const tmpC = new THREE.Color();
+
+      function terrainHeight(x, z) {
+        const dx = x - cityCenter.x, dz = z - cityCenter.z;
+        const dist = Math.hypot(dx, dz);
+        const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const ring = smooth(25, 50, dist);
+        // FBM noise
+        const n1 = simplex.noise(x * 0.032, z * 0.032);
+        const n2 = simplex.noise(x * 0.075, z * 0.075) * 0.45;
+        const n3 = simplex.noise(x * 0.16, z * 0.16) * 0.2;
+        let h = -0.8 + ring * (10.5 + (n1 + n2 + n3) * 5.2);
+        // Terrace quantization on slopes
+        if (h > 0.2) h = Math.floor(h * 1.6) / 1.6 + (h - Math.floor(h * 1.6) / 1.6) * 0.35;
+        // Depress camera (+z) side so mountains never block view of city
+        if (dz > 6) {
+          const camMask = smooth(6, 36, dz);
+          h *= (1 - camMask * 0.88);
+          if (dz > 18) h = Math.min(h, WATER_Y - 0.35);
+        }
+        return h;
+      }
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), z = pos.getZ(i);
+        const h = terrainHeight(x, z);
+        pos.setY(i, h);
+        if (h < -0.1) tmpC.copy(cRiver);
+        else if (h < 0.7) tmpC.copy(cSand);
+        else if (h < 2.3) tmpC.copy(cField);
+        else if (h < 4.5) tmpC.copy(cGrass);
+        else if (h < 7.5) tmpC.copy(cForest);
+        else tmpC.copy(cRock);
+        colors[i * 3] = tmpC.r; colors[i * 3 + 1] = tmpC.g; colors[i * 3 + 2] = tmpC.b;
+      }
+      tGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      tGeo.computeVertexNormals();
+      const terrain = new THREE.Mesh(
+        tGeo,
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: true })
+      );
+      terrain.receiveShadow = false;
+      scene.add(terrain);
+
+      // Background Trees (InstancedMesh, flatShading, no shadow, radius 16-52)
+      const pineParts = [
+        new THREE.ConeGeometry(0.45, 0.9, 6).translate(0, 0.45, 0),
+        new THREE.ConeGeometry(0.35, 0.8, 6).translate(0, 0.95, 0),
+        new THREE.ConeGeometry(0.22, 0.65, 6).translate(0, 1.38, 0)
+      ];
+      const pineGeo = mergeGeometries(pineParts);
+      const broadParts = [];
+      for (let k = 0; k < 4; k++) {
+        const g = new THREE.IcosahedronGeometry(0.38 + (k === 0 ? 0.1 : 0), 0);
+        g.translate((rng() - 0.5) * 0.36, 0.75 + (rng() - 0.5) * 0.28, (rng() - 0.5) * 0.36);
+        broadParts.push(g);
+      }
+      const broadGeo = mergeGeometries(broadParts);
+      const bgTreeMat = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, flatShading: true });
+
+      const treeTargetCount = isMobile() ? 900 : 2200;
+      const pineMats = [], pineCols = [], broadMats = [], broadCols = [];
+      const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s4 = new THREE.Vector3(), p4 = new THREE.Vector3();
+      const tCols = [0x6f8a62, 0x7c976b, 0x8da975, 0x5d7a53, 0xa2b67c];
+
+      for (let i = 0; i < treeTargetCount * 2 && (pineMats.length + broadMats.length) < treeTargetCount; i++) {
+        const ang = rng() * Math.PI * 2;
+        const rad = 16 + rng() * 36;
+        const tx = cityCenter.x + Math.cos(ang) * rad;
+        const tz = cityCenter.z + Math.sin(ang) * rad;
+        const th = terrainHeight(tx, tz);
+        if (th < 0.8 || th > 8.6) continue;
+        const sc = 0.65 + rng() * 0.95;
+        p4.set(tx, th - 0.08, tz);
+        q4.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng() * Math.PI * 2);
+        s4.set(sc, sc * (0.85 + rng() * 0.35), sc);
+        m4.compose(p4, q4, s4);
+        const c = new THREE.Color(tCols[Math.floor(rng() * tCols.length)]);
+        if (rng() > 0.45) { pineMats.push(m4.clone()); pineCols.push(c); }
+        else { broadMats.push(m4.clone()); broadCols.push(c); }
+      }
+      if (pineMats.length) {
+        const im = new THREE.InstancedMesh(pineGeo, bgTreeMat, pineMats.length);
+        for (let i = 0; i < pineMats.length; i++) { im.setMatrixAt(i, pineMats[i]); im.setColorAt(i, pineCols[i]); }
+        im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+        scene.add(im);
+      }
+      if (broadMats.length) {
+        const im = new THREE.InstancedMesh(broadGeo, bgTreeMat, broadMats.length);
+        for (let i = 0; i < broadMats.length; i++) { im.setMatrixAt(i, broadMats[i]); im.setColorAt(i, broadCols[i]); }
+        im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+        scene.add(im);
+      }
+
+      // 3 Distant Mountain Silhouette Rings
+      const mountainRings = [];
+      const ringSpecs = [
+        { r: 78, h: 14, blend: 0.42 },
+        { r: 102, h: 20, blend: 0.65 },
+        { r: 128, h: 26, blend: 0.84 }
+      ];
+      for (const rs of ringSpecs) {
+        const segs = 72;
+        const geo = new THREE.CylinderGeometry(rs.r, rs.r, rs.h, segs, 1, true);
+        const p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          if (p.getY(i) > 0) {
+            const a = Math.atan2(p.getZ(i), p.getX(i));
+            const peak = (Math.sin(a * 5 + rs.r) * 0.5 + Math.cos(a * 9 - rs.r) * 0.35 + 0.85) * rs.h * 0.55;
+            // Lower on +z camera front
+            const frontFade = Math.sin(a) > 0.25 ? 0.15 : 1.0;
+            p.setY(i, peak * frontFade);
+          } else {
+            p.setY(i, -4);
+          }
+        }
+        const mat = new THREE.MeshBasicMaterial({ color: 0xb9c7c8, side: THREE.BackSide, fog: false });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(cityCenter.x, WATER_Y, cityCenter.z);
+        mesh.userData.blend = rs.blend;
+        scene.add(mesh);
+        mountainRings.push(mesh);
+      }
+
+      // 12 Drifting Procedural Clouds
+      const clouds = [];
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xfffaf4, roughness: 0.95, metalness: 0 });
+      for (let i = 0; i < 12; i++) {
+        const cg = new THREE.Group();
+        const puffs = 4 + Math.floor(rng() * 3);
+        for (let j = 0; j < puffs; j++) {
+          const r = 1.1 + rng() * 1.15;
+          const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), cloudMat);
+          m.position.set((j - puffs / 2) * 1.1, (rng() - 0.3) * 0.5, (rng() - 0.5) * 0.9);
+          m.scale.set(1.2, 0.68, 0.9);
+          cg.add(m);
+        }
+        cg.position.set(-55 + rng() * 110, 15 + rng() * 8, -46 + rng() * 58);
+        cg.userData.speed = 0.25 + rng() * 0.28;
+        scene.add(cg);
+        clouds.push(cg);
+      }
+
+      // Distant Sea Props: Islets, Lighthouse & Sailboats
+      const propMat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0 });
+      const isletCoords = [[-13, 8.5], [14, 7.5], [-16, -6], [15.5, -9]];
+      for (const [ix, iz] of isletCoords) {
+        const mound = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.3, 7), new THREE.MeshStandardMaterial({ color: 0xd9c9a3, roughness: 0.92, flatShading: true }));
+        mound.position.set(ix, WATER_Y + 0.35, iz);
+        scene.add(mound);
+      }
+      // Lighthouse on [-13, 8.5]
+      const lh = new THREE.Group();
+      lh.position.set(-13, WATER_Y + 0.8, 8.5);
+      const lhBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.6, 12), new THREE.MeshStandardMaterial({ color: 0xfff8f4, roughness: 0.8 }));
+      lhBody.position.y = 0.8; lh.add(lhBody);
+      const lhBand = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.30, 0.42, 12), new THREE.MeshStandardMaterial({ color: PAL.coral, roughness: 0.8 }));
+      lhBand.position.y = 0.95; lh.add(lhBand);
+      const lhTop = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.36, 10), new THREE.MeshStandardMaterial({ color: PAL.coralDark, roughness: 0.8 }));
+      lhTop.position.y = 1.92; lh.add(lhTop);
+      const lhLamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshStandardMaterial({ color: PAL.yellow, emissive: PAL.glow, emissiveIntensity: 0.4 }));
+      lhLamp.position.y = 1.68; lh.add(lhLamp);
+      scene.add(lh);
+
+      // Sailboats
+      const boats = [];
+      const boatSpots = [[-9.5, 6.2], [9.8, 5.4], [11.5, -5.2], [-11.0, -9.2]];
+      for (let i = 0; i < boatSpots.length; i++) {
+        const bg = new THREE.Group();
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.28), new THREE.MeshStandardMaterial({ color: PAL.wood, roughness: 0.8 }));
+        hull.position.y = 0.08; bg.add(hull);
+        const sail = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 3), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? PAL.cream : PAL.coral, roughness: 0.85 }));
+        sail.position.set(0, 0.48, 0); bg.add(sail);
+        bg.position.set(boatSpots[i][0], WATER_Y + 0.02, boatSpots[i][1]);
+        bg.rotation.y = rng() * Math.PI * 2;
+        bg.userData.phase = rng() * 10;
+        scene.add(bg);
+        boats.push(bg);
+      }
+
+      return { mountainRings, clouds, boats, lhLamp };
+    }
+    const env = buildEnvironment();
+
+    setProgress(45);
+
+    /* --- Hex Islands, Bridges, Pedestrian Graph & Night Pools --- */
+    const groundTextures = {
+      brick: makeGroundTexture('brick'),
+      speckle: makeGroundTexture('speckle'),
+      stripe: makeGroundTexture('stripe')
+    };
+
+    const islandHitMeshes = [];
+    const itemHitMeshes = [];
+    const teacherHitMeshes = [];
+    const nightPools = [];
+    const stringLightMat = new THREE.MeshStandardMaterial({
+      color: PAL.cream, emissive: PAL.glow, emissiveIntensity: 0, roughness: 0.4
+    });
+    const poolMat = new THREE.MeshBasicMaterial({
+      color: 0xffd088, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+
+    const kit = new KitBuilder();
+    const baseGeos = createBaseGeometries();
+
+    // Shared geometries for island parts
+    const topHexGeoTemplate = new THREE.CircleGeometry(R - 0.05, 6);
+    topHexGeoTemplate.rotateZ(Math.PI / 6);
+    topHexGeoTemplate.rotateX(-Math.PI / 2);
+
+    const sideHexGeo = new THREE.CylinderGeometry(R, R * 1.02, TOP - WATER_Y + 0.06, 6, 1, true);
+    sideHexGeo.rotateY(0); // Pointy-top aligns with CircleGeometry rotated Z by PI/6! Let's verify: CylinderGeometry(r,r,h,6) starts at angle 0 -> (0, z=+r)! YES, vertices at ±z!
+
+    const bandHexGeo = new THREE.CylinderGeometry(R + 0.015, R + 0.015, 0.16, 6, 1, true);
+
+    const curbGeo = new THREE.RingGeometry(R - 0.10, R + 0.02, 6);
+    curbGeo.rotateZ(Math.PI / 6); curbGeo.rotateX(-Math.PI / 2);
+
+    const walkwayGeo = new THREE.RingGeometry(1.52, 1.80, 6);
+    walkwayGeo.rotateZ(Math.PI / 6); walkwayGeo.rotateX(-Math.PI / 2);
+
+    const shallowRingGeo = new THREE.RingGeometry(R + 0.02, R + 0.70, 6);
+    shallowRingGeo.rotateZ(Math.PI / 6); shallowRingGeo.rotateX(-Math.PI / 2);
+
+    const foamRingGeo = new THREE.RingGeometry(R + 0.02, R + 0.16, 6);
+    foamRingGeo.rotateZ(Math.PI / 6); foamRingGeo.rotateX(-Math.PI / 2);
+
+    const curbMat = new THREE.MeshStandardMaterial({ color: PAL.curb, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1 });
+    const walkwayMat = new THREE.MeshStandardMaterial({ color: 0xe9d8c6, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 });
+    const shallowMat = new THREE.MeshBasicMaterial({ color: 0xbfe7ea, transparent: true, opacity: 0.34, depthWrite: false });
+    const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
+
+    // Pedestrian Graph
+    const navNodes = []; // { id, x, y, z, islandId, edges: [{ to, cost }] }
+    const islandMidNode = new Map(); // `${islandId}:${edgeIdx}` -> nodeId
+    const islandCenterNode = new Map(); // islandId -> nodeId (first walkway node)
+
+    function addNavNode(x, y, z, islandId) {
+      const id = navNodes.length;
+      navNodes.push({ id, x, y, z, islandId, edges: [] });
+      return id;
+    }
+    function connectNav(a, b) {
+      const na = navNodes[a], nb = navNodes[b];
+      const cost = Math.hypot(na.x - nb.x, na.z - nb.z);
+      na.edges.push({ to: b, cost });
+      nb.edges.push({ to: a, cost });
+    }
+
+    const itemLookup = new Map();
+    const islandLabels = new Map();
+    const itemPinGroup = new THREE.Group();
+    scene.add(itemPinGroup);
+    let activeItemPins = [];
+
+    for (const isl of DATA.islands) {
+      const { wx, wz } = isl;
+
+      // Top face with world-space UVs (/ 2.2)
+      const topGeo = topHexGeoTemplate.clone();
+      const pAttr = topGeo.attributes.position;
+      const uvAttr = topGeo.attributes.uv;
+      for (let i = 0; i < pAttr.count; i++) {
+        uvAttr.setXY(i, (wx + pAttr.getX(i)) / 2.2, (wz + pAttr.getZ(i)) / 2.2);
+      }
+      const topMat = new THREE.MeshStandardMaterial({
+        map: groundTextures[isl.ground] || groundTextures.brick,
+        roughness: 0.92, metalness: 0
+      });
+      const topMesh = new THREE.Mesh(topGeo, topMat);
+      topMesh.position.set(wx, TOP, wz);
+      topMesh.receiveShadow = true;
+      topMesh.userData = { pickType: 'island', id: isl.id };
+      scene.add(topMesh);
+      islandHitMeshes.push(topMesh);
+
+      // Sidewall (same water shader)
+      const sideMesh = new THREE.Mesh(sideHexGeo, waterMat);
+      sideMesh.position.set(wx, (TOP + WATER_Y) * 0.5 - 0.02, wz);
+      scene.add(sideMesh);
+
+      // Top rim colorful pattern band (height 0.16)
+      const bandMat = new THREE.MeshStandardMaterial({
+        map: makeBandTexture(isl.color), roughness: 0.8, metalness: 0,
+        polygonOffset: true, polygonOffsetFactor: -1
+      });
+      const bandMesh = new THREE.Mesh(bandHexGeo, bandMat);
+      bandMesh.position.set(wx, TOP - 0.08, wz);
+      scene.add(bandMesh);
+
+      // Curb + Walkway + Shallow Water + Foam
+      const curb = new THREE.Mesh(curbGeo, curbMat);
+      curb.position.set(wx, TOP + 0.006, wz);
+      curb.receiveShadow = true;
+      scene.add(curb);
+
+      const walk = new THREE.Mesh(walkwayGeo, walkwayMat);
+      walk.position.set(wx, TOP + 0.008, wz);
+      walk.receiveShadow = true;
+      scene.add(walk);
+
+      const shallow = new THREE.Mesh(shallowRingGeo, shallowMat);
+      shallow.position.set(wx, WATER_Y + 0.012, wz);
+      scene.add(shallow);
+
+      const foam = new THREE.Mesh(foamRingGeo, foamMat);
+      foam.position.set(wx, WATER_Y + 0.02, wz);
+      scene.add(foam);
+
+      // 12 Pedestrian Walkway Nodes (6 vertices + 6 edge midpoints at r=1.66)
+      const ringIds = [];
+      for (let i = 0; i < 6; i++) {
+        const v = hexVertex(wx, wz, 1.66, i);
+        const m = hexEdgeMidpoint(wx, wz, 1.66, i);
+        const vId = addNavNode(v.x, TOP + 0.01, v.z, isl.id);
+        const mId = addNavNode(m.x, TOP + 0.01, m.z, isl.id);
+        ringIds.push(vId, mId);
+        islandMidNode.set(`${isl.id}:${i}`, mId);
+      }
+      for (let i = 0; i < 12; i++) connectNav(ringIds[i], ringIds[(i + 1) % 12]);
+      islandCenterNode.set(isl.id, ringIds[1]);
+
+      // Perimeter Streetlamps at 6 vertices + Night Pools + String Lights
+      for (let i = 0; i < 6; i++) {
+        const v = hexVertex(wx, wz, 1.84, i);
+        kit.add('cylinder', [v.x, TOP + 0.24, v.z], [0.032, 0.46, 0.032], null, PAL.ink, null, false);
+        kit.add('glowsphere', [v.x, TOP + 0.49, v.z], [0.095, 0.095, 0.095], null, PAL.yellow, null, false);
+
+        // Additive light pool under lamp
+        const pool = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), poolMat);
+        pool.rotation.x = -Math.PI / 2;
+        pool.position.set(v.x, TOP + 0.015, v.z);
+        scene.add(pool);
+        nightPools.push(pool);
+
+        // Rim string light bulbs along edge
+        const vNext = hexVertex(wx, wz, 1.94, (i + 1) % 6);
+        for (let b = 1; b <= 3; b++) {
+          const t = b / 4;
+          const bx = v.x + (vNext.x - v.x) * t;
+          const bz = v.z + (vNext.z - v.z) * t;
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), stringLightMat);
+          bulb.position.set(bx, TOP + 0.06, bz);
+          scene.add(bulb);
+        }
+      }
+
+      // Perimeter 5 Distinctive Trees + Planters/Flowers + Benches (LOD for small props)
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2 + 0.35 + (rng() - 0.5) * 0.2;
+        const rad = 1.44 + rng() * 0.14;
+        const tx = wx + Math.cos(ang) * rad;
+        const tz = wz + Math.sin(ang) * rad;
+        // Avoid main building at (0, -0.58)
+        if (Math.hypot(tx - wx, tz - (wz - 0.58)) < 0.72) continue;
+        placeIslandTree(kit, isl.tree, tx, TOP, tz, 0.82);
+      }
+      for (let i = 0; i < 6; i++) {
+        const m = hexEdgeMidpoint(wx, wz, 1.88, i);
+        kit.add('rbox', [m.x, TOP + 0.05, m.z], [0.20, 0.09, 0.12], [0, -(i * Math.PI / 3), 0], PAL.coralDark, null, true);
+        kit.add('ico', [m.x, TOP + 0.12, m.z], [0.14, 0.11, 0.14], null, PAL.plant1, null, true);
+        kit.add('sphere', [m.x + 0.04, TOP + 0.16, m.z], [0.05, 0.05, 0.05], null, i % 2 === 0 ? PAL.pink : PAL.yellow, null, true);
+      }
+      // Small benches inside
+      for (let b = 0; b < 2; b++) {
+        const ba = b * Math.PI + 0.9;
+        kit.add('rbox', [wx + Math.cos(ba) * 1.24, TOP + 0.07, wz + Math.sin(ba) * 1.24], [0.22, 0.05, 0.09], [0, -ba, 0], PAL.wood, null, true);
+      }
+
+      // Place Island Items: Main building at (0, -0.58) size 1.15; remaining in staggered grid within r <= 1.36
+      const items = isl.items;
+      const otherCount = Math.max(0, items.length - 1);
+      const cellSize = THREE.MathUtils.clamp(0.62 - Math.max(0, otherCount - 3) * 0.05, 0.46, 0.62);
+
+      // Precomputed clean staggered slots inside inscribed radius 1.36 (below main building)
+      const subSlots = [
+        [-0.66, 0.24], [0.66, 0.24],
+        [0.0, 0.56],
+        [-0.58, 0.86], [0.58, 0.86],
+        [-0.96, -0.22], [0.96, -0.22]
+      ];
+
+      items.forEach((item, idx) => {
+        let lx, lz, sc;
+        if (idx === 0) {
+          lx = 0; lz = -0.58; sc = 1.05;
+        } else {
+          const sl = subSlots[(idx - 1) % subSlots.length];
+          lx = sl[0]; lz = sl[1]; sc = cellSize;
+        }
+        const ix = wx + lx, iz = wz + lz;
+        item.wx = ix; item.wy = TOP; item.wz = iz;
+        item.islandId = isl.id; item.index = idx + 1;
+        item.scale = sc;
+        itemLookup.set(item.id, item);
+
+        const rotY = idx === 0 ? 0 : (rng() - 0.5) * 0.45;
+        placeArchetype(kit, item.model, [ix, TOP, iz], sc, rotY, isl.color, `item:${item.id}`);
+
+        // Invisible clickable hitbox per item
+        const hit = new THREE.Mesh(
+          new THREE.BoxGeometry(sc * 0.92, sc * 1.05, sc * 0.92),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hit.position.set(ix, TOP + sc * 0.52, iz);
+        hit.userData = { pickType: 'item', id: item.id, islandId: isl.id };
+        scene.add(hit);
+        itemHitMeshes.push(hit);
+      });
+
+      // Front cliff CSS2D Island Pill Label
+      const el = document.createElement('div');
+      el.className = 'lbl-island';
+      el.innerHTML = `<span class="num">${isl.code}</span><span class="txt">${tr(isl.name, isl.nameEn)}</span>`;
+      el.addEventListener('pointerdown', (e) => e.stopPropagation());
+      el.addEventListener('click', (e) => { e.stopPropagation(); selectIsland(isl.id); });
+      const obj = new CSS2DObject(el);
+      obj.position.set(wx, TOP + 0.14, wz + R * 0.92);
+      scene.add(obj);
+      islandLabels.set(isl.id, { obj, el, island: isl, hiddenByCollision: false, compactByCollision: false });
+    }
+
+    /* --- Arched Bridges between every pair of adjacent islands (9 planks, sin arch 0.04..0.1) --- */
+    const islandCoordMap = new Map(DATA.islands.map(i => [`${i.q},${i.r}`, i]));
+    const axialDirs = [
+      { dq: 1, dr: 0 }, { dq: 1, dr: -1 }, { dq: 0, dr: -1 }
+    ];
+    for (const isl of DATA.islands) {
+      for (const d of axialDirs) {
+        const nb = islandCoordMap.get(`${isl.q + d.dq},${isl.r + d.dr}`);
+        if (!nb) continue;
+        // Find closest edge midpoints between isl and nb
+        let bestA = 0, bestB = 0, bestDist = Infinity;
+        for (let i = 0; i < 6; i++) {
+          const ma = hexEdgeMidpoint(isl.wx, isl.wz, 1.66, i);
+          for (let j = 0; j < 6; j++) {
+            const mb = hexEdgeMidpoint(nb.wx, nb.wz, 1.66, j);
+            const dist = Math.hypot(ma.x - mb.x, ma.z - mb.z);
+            if (dist < bestDist) { bestDist = dist; bestA = i; bestB = j; }
+          }
+        }
+        const pA = hexEdgeMidpoint(isl.wx, isl.wz, 1.66, bestA);
+        const pB = hexEdgeMidpoint(nb.wx, nb.wz, 1.66, bestB);
+        const nA = islandMidNode.get(`${isl.id}:${bestA}`);
+        const nB = islandMidNode.get(`${nb.id}:${bestB}`);
+        connectNav(nA, nB);
+
+        // 9-plank arched clay bridge
+        const angle = Math.atan2(pB.z - pA.z, pB.x - pA.x);
+        const archPeak = 0.05 + rng() * 0.05; // 0.05..0.10
+        for (let k = 0; k < 9; k++) {
+          const t = (k + 0.5) / 9;
+          const bx = pA.x + (pB.x - pA.x) * t;
+          const bz = pA.z + (pB.z - pA.z) * t;
+          const by = TOP + 0.015 + Math.sin(t * Math.PI) * archPeak;
+          kit.add('rbox', [bx, by, bz], [bestDist / 9.2, 0.04, 0.34], [0, -angle, 0], k % 2 === 0 ? PAL.wood : 0xc49772);
+        }
+        // Bridge posts
+        for (const t of [0.22, 0.5, 0.78]) {
+          const bx = pA.x + (pB.x - pA.x) * t;
+          const bz = pA.z + (pB.z - pA.z) * t;
+          const by = TOP + 0.07 + Math.sin(t * Math.PI) * archPeak;
+          const nx = -Math.sin(angle) * 0.16, nz = Math.cos(angle) * 0.16;
+          kit.add('cylinder', [bx + nx, by, bz + nz], [0.028, 0.12, 0.028], null, PAL.coralDark, null, true);
+          kit.add('cylinder', [bx - nx, by, bz - nz], [0.028, 0.12, 0.028], null, PAL.coralDark, null, true);
+        }
+      }
+    }
+
+    // Build all static instanced building/prop meshes!
+    const solidMat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 });
+    const glowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: PAL.glow, emissiveIntensity: 0, roughness: 0.4 });
+    const { meshes: kitMeshes, lodMeshes } = kit.build(scene, baseGeos, solidMat, glowMat);
+
+    setProgress(65);
+
+    /* --- Dijkstra Shortest Path on Hex Walkway + Bridge Network --- */
+    function dijkstra(startId, endId) {
+      const dist = new Float32Array(navNodes.length).fill(Infinity);
+      const prev = new Int32Array(navNodes.length).fill(-1);
+      const vis = new Uint8Array(navNodes.length);
+      dist[startId] = 0;
+
+      for (let step = 0; step < navNodes.length; step++) {
+        let u = -1, best = Infinity;
+        for (let i = 0; i < navNodes.length; i++) {
+          if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+        }
+        if (u === -1 || u === endId) break;
+        vis[u] = 1;
+        for (const e of navNodes[u].edges) {
+          const nd = dist[u] + e.cost;
+          if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; }
+        }
+      }
+      const path = [];
+      let cur = endId;
+      while (cur !== -1) { path.push(navNodes[cur]); cur = prev[cur]; }
+      path.reverse();
+      return path;
+    }
+
+    /* --- Collaboration Flow Tubes (ShaderMaterial: official solid, thematic dashed, pending dotted) --- */
+    const flowVisuals = new Map();
+    const flowShaderTimeUniforms = [];
+
+    for (const fl of DATA.flows) {
+      const startNode = islandCenterNode.get(fl.from);
+      const endNode = islandCenterNode.get(fl.to);
+      const nodes = dijkstra(startNode, endNode);
+      fl.path = nodes;
+      const pts = nodes.map(n => new THREE.Vector3(n.x, TOP + 0.09, n.z));
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.15);
+      const totalLen = curve.getLength();
+      fl.curve = curve;
+      fl.length = totalLen;
+
+      const tubeGeo = new THREE.TubeGeometry(curve, Math.max(24, Math.floor(totalLen * 10)), 0.035, 8, false);
+      const styleCode = fl.level === 'official' ? 0 : (fl.level === 'thematic' ? 1 : 2);
+      const uTime = { value: 0 };
+      flowShaderTimeUniforms.push(uTime);
+
+      const tubeMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false,
+        uniforms: {
+          uTime,
+          uLen: { value: totalLen },
+          uStyle: { value: styleCode },
+          uStatic: { value: reducedMotion ? 1.0 : 0.0 },
+          uColor: { value: new THREE.Color(PAL.coral) }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uLen;
+          uniform float uStyle;
+          uniform float uStatic;
+          uniform vec3 uColor;
+          varying vec2 vUv;
+          void main() {
+            float speed = (uStatic > 0.5) ? 0.0 : 1.4;
+            float u = vUv.x * uLen * 5.0 - uTime * speed;
+            float f = fract(u);
+            if (uStyle > 1.5) {
+              if (f > 0.30) discard;
+            } else if (uStyle > 0.5 || uStatic > 0.5) {
+              if (f > 0.60) discard;
+            }
+            float pulse = (uStyle < 0.5 && uStatic < 0.5) ? (0.86 + 0.14 * sin(u * 6.2831)) : 1.0;
+            gl_FragColor = vec4(uColor * pulse, 0.82);
+          }
+        `
+      });
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      tubeMesh.visible = false;
+      tubeMesh.userData = { pickType: 'flow', id: fl.id };
+      scene.add(tubeMesh);
+      flowVisuals.set(fl.id, { mesh: tubeMesh, mat: tubeMat, flow: fl });
+    }
+
+    /* --- Chibi Citizens (Students + 15 Named Teachers) via Dynamic InstancedMesh --- */
+    const citizens = []; // students + teachers combined in instanced chibi system!
+    const teacherEntities = [];
+    const teacherMap = new Map();
+    const walkerLabels = [];
+    const teacherLabels = [];
+
+    // 1) Add 15 Named Teachers first
+    for (const t of DATA.teachers) {
+      const isl = islandMap.get(t.islandId);
+      const wx = isl.wx + t.slot[0];
+      const wz = isl.wz + t.slot[1];
+      const entity = {
+        kind: 'teacher',
+        id: t.id,
+        data: t,
+        islandId: t.islandId,
+        x: wx, y: TOP, z: wz,
+        rotY: Math.atan2(cityCenter.x - wx, cityCenter.z - wz) * 0.25,
+        phase: rng() * 10,
+        shirtColor: new THREE.Color(t.shirt),
+        hairColor: new THREE.Color(t.hair),
+        accColor: new THREE.Color(PAL.yellow),
+        skinColor: new THREE.Color(0xf7d7c4),
+        baseScale: 1.18
+      };
+      t.wx = wx; t.wz = wz;
+      citizens.push(entity);
+      teacherEntities.push(entity);
+      teacherMap.set(t.id, entity);
+
+      // Clickable hitbox for teacher
+      const hit = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.18, 0.55, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.set(wx, TOP + 0.28, wz);
+      hit.userData = { pickType: 'teacher', id: t.id };
+      scene.add(hit);
+      teacherHitMeshes.push(hit);
+
+      // ALWAYS-VISIBLE Teacher Nameplate above head!
+      const el = document.createElement('div');
+      el.className = 'lbl-teacher';
+      el.innerHTML = `<span class="role-dot">🎓</span><span class="t-name">${t.name}</span><span class="t-title">${tr(t.title, t.titleEn)}</span>`;
+      el.addEventListener('pointerdown', (e) => e.stopPropagation());
+      el.addEventListener('click', (e) => { e.stopPropagation(); selectTeacher(t.id); });
+      const obj = new CSS2DObject(el);
+      obj.position.set(wx, TOP + 0.54, wz);
+      scene.add(obj);
+      teacherLabels.push({ obj, el, entity, hiddenByCollision: false, compactByCollision: false });
+    }
+
+    // Floating Speech Bubble for selected teacher
+    const speechEl = document.createElement('div');
+    speechEl.className = 'lbl-speech';
+    const speechObj = new CSS2DObject(speechEl);
+    speechObj.visible = false;
+    scene.add(speechObj);
+
+    // 2) Add Student Walkers across all 8 Flows (Freshmen, Sophomores, Juniors, Seniors, Grad)
+    const roleStyles = {
+      freshman:  { shirt: 0xe88b4f, hair: 0x2b2320, acc: 0xfcea8b, speedMin: 0.32, speedMax: 0.39 },
+      sophomore: { shirt: 0x58a6a6, hair: 0x3a2b22, acc: 0x211d1d, speedMin: 0.62, speedMax: 0.70 }, // bike!
+      junior:    { shirt: 0xf4f0e8, hair: 0x262220, acc: 0x6f7fb5, speedMin: 0.33, speedMax: 0.40 }, // lab coat
+      awardee:   { shirt: 0xdb6a41, hair: 0x2d2420, acc: 0xfcea8b, speedMin: 0.35, speedMax: 0.40 },
+      senior:    { shirt: 0x3e7c8c, hair: 0x221f1e, acc: 0xf2b5c6, speedMin: 0.34, speedMax: 0.40 }, // vest/badge
+      traveler:  { shirt: 0x4c8bc4, hair: 0x3d2e24, acc: 0xb48560, speedMin: 0.32, speedMax: 0.38 }, // suitcase
+      grad:      { shirt: 0x7d6ba8, hair: 0x252221, acc: 0xfff8f4, speedMin: 0.32, speedMax: 0.38 }, // grad lab coat
+      leisure:   { shirt: 0x8db86f, hair: 0x362a23, acc: 0xf2b5c6, speedMin: 0.30, speedMax: 0.36 }
+    };
+
+    const walkerHitMeshes = [];
+    const carrySprites = [];
+
+    for (const fl of DATA.flows) {
+      const st = roleStyles[fl.role] || roleStyles.freshman;
+      for (let i = 0; i < fl.count; i++) {
+        const startT = (i + rng() * 0.6) / fl.count;
+        const dir = i % 2 === 0 ? 1 : -1;
+        const spd = st.speedMin + rng() * (st.speedMax - st.speedMin);
+        const w = {
+          kind: 'student',
+          id: `${fl.id}-${i}`,
+          flow: fl,
+          role: fl.role,
+          t: Math.min(0.98, Math.max(0.02, startT)),
+          dir,
+          speed: spd,
+          pauseTimer: 0,
+          x: 0, y: TOP, z: 0, rotY: 0,
+          phase: rng() * 20,
+          laneOff: (rng() - 0.5) * 0.14,
+          shirtColor: new THREE.Color(st.shirt),
+          hairColor: new THREE.Color(st.hair),
+          accColor: new THREE.Color(st.acc),
+          skinColor: new THREE.Color(0xf8dcc8),
+          baseScale: 1.0
+        };
+        const p = fl.curve.getPointAt(w.t);
+        w.x = p.x; w.z = p.z;
+        citizens.push(w);
+
+        // Overhead carry badge Sprite (128x128 canvas)
+        const spMat = new THREE.SpriteMaterial({ map: makeCarryBadgeTexture(fl.carry), transparent: true, depthTest: true });
+        const sp = new THREE.Sprite(spMat);
+        sp.scale.set(0.24, 0.24, 1);
+        scene.add(sp);
+        w.badge = sp;
+        carrySprites.push(sp);
+
+        // Clickable hitbox for student
+        const hit = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.15, 0.15, 0.42, 6),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hit.userData = { pickType: 'walker', id: w.id, flowId: fl.id };
+        scene.add(hit);
+        w.hitMesh = hit;
+        walkerHitMeshes.push(hit);
+
+        // Optional Nameplate bubble (shown when "名牌" toggle is ON & distance < 14)
+        const el = document.createElement('div');
+        el.className = 'lbl-walker';
+        el.textContent = `${fl.grade}・${fl.activity}`;
+        el.addEventListener('pointerdown', (e) => e.stopPropagation());
+        el.addEventListener('click', (e) => { e.stopPropagation(); selectWalker(w); });
+        const obj = new CSS2DObject(el);
+        obj.visible = false;
+        scene.add(obj);
+        w.labelObj = obj;
+        w.labelEl = el;
+        walkerLabels.push({ obj, el, entity: w });
+      }
+    }
+
+    // Build Dynamic InstancedMeshes for all Chibi parts (total citizens ~66)
+    const N = citizens.length;
+    const chibiMat = new THREE.MeshStandardMaterial({ roughness: 0.72, metalness: 0 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: PAL.ink, roughness: 0.4 });
+    const shdMat = new THREE.MeshBasicMaterial({ color: 0x2b1e16, transparent: true, opacity: 0.22, depthWrite: false });
+
+    function makeDynIM(geo, mat, shadow = true) {
+      const im = new THREE.InstancedMesh(geo, mat, N);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.castShadow = shadow;
+      im.receiveShadow = false;
+      im.frustumCulled = false;
+      scene.add(im);
+      return im;
+    }
+
+    const imBody  = makeDynIM(new THREE.CapsuleGeometry(0.058, 0.085, 6, 10), chibiMat, true);
+    const imHead  = makeDynIM(new THREE.SphereGeometry(0.078, 12, 10), chibiMat, true);
+    const imHair  = makeDynIM(new THREE.SphereGeometry(0.083, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), chibiMat, false);
+    const imLegL  = makeDynIM(new THREE.CylinderGeometry(0.022, 0.020, 0.095, 8), chibiMat, false);
+    const imLegR  = makeDynIM(new THREE.CylinderGeometry(0.022, 0.020, 0.095, 8), chibiMat, false);
+    const imArmL  = makeDynIM(new THREE.CylinderGeometry(0.018, 0.017, 0.095, 8), chibiMat, false);
+    const imArmR  = makeDynIM(new THREE.CylinderGeometry(0.018, 0.017, 0.095, 8), chibiMat, false);
+    const imEyeL  = makeDynIM(new THREE.SphereGeometry(0.012, 6, 6), eyeMat, false);
+    const imEyeR  = makeDynIM(new THREE.SphereGeometry(0.012, 6, 6), eyeMat, false);
+    const imAcc   = makeDynIM(new THREE.BoxGeometry(0.11, 0.06, 0.08), chibiMat, false); // hat/tablet/trophy/bike/suitcase
+    const imShd   = makeDynIM(new THREE.CircleGeometry(0.10, 12).rotateX(-Math.PI / 2), shdMat, false);
+
+    // Assign per-citizen colors once
+    for (let i = 0; i < N; i++) {
+      const c = citizens[i];
+      imBody.setColorAt(i, c.shirtColor);
+      imHead.setColorAt(i, c.skinColor);
+      imHair.setColorAt(i, c.hairColor);
+      imLegL.setColorAt(i, new THREE.Color(PAL.ink));
+      imLegR.setColorAt(i, new THREE.Color(PAL.ink));
+      imArmL.setColorAt(i, c.shirtColor);
+      imArmR.setColorAt(i, c.shirtColor);
+      imAcc.setColorAt(i, c.accColor);
+    }
+    [imBody, imHead, imHair, imLegL, imLegR, imArmL, imArmR, imAcc].forEach(im => {
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    });
+
+    const _dum = new THREE.Object3D();
+    function updateChibis(time, dt, camDist, paused) {
+      const distScale = THREE.MathUtils.clamp(camDist / 20, 1, 1.45);
+      const showCarry = uiState.showCarry && camDist < 16;
+      const showWalkerTags = uiState.showNames && camDist < 14;
+
+      for (let i = 0; i < N; i++) {
+        const c = citizens[i];
+        let swingL = 0, swingR = 0, armL = 0, armR = 0, bob = 0;
+
+        if (c.kind === 'student') {
+          if (!paused && !reducedMotion) {
+            if (c.pauseTimer > 0) {
+              c.pauseTimer -= dt;
+              if (c.pauseTimer <= 0) {
+                c.dir *= -1;
+                const destIsl = islandMap.get(c.dir > 0 ? c.flow.to : c.flow.from);
+                const srcIsl = islandMap.get(c.dir > 0 ? c.flow.from : c.flow.to);
+                pushCityLog('depart', c.flow, `${c.flow.grade} 從「${srcIsl.name}」出發，帶著 ${c.flow.carryLabel} 前往「${destIsl.name}」`);
+              }
+            } else {
+              const deltaT = (c.speed * dt) / Math.max(0.5, c.flow.length);
+              c.t += deltaT * c.dir;
+              if (c.t >= 1) {
+                c.t = 1; c.pauseTimer = 1.4;
+                const toIsl = islandMap.get(c.flow.to);
+                pushCityLog('handoff', c.flow, `${c.flow.grade} 抵達「${toIsl.name}」交接 ${c.flow.carryLabel}`);
+              } else if (c.t <= 0) {
+                c.t = 0; c.pauseTimer = 1.4;
+                const fromIsl = islandMap.get(c.flow.from);
+                pushCityLog('arrive', c.flow, `${c.flow.grade} 回到「${fromIsl.name}」完成一輪交流`);
+              }
+            }
+          }
+          const pt = c.flow.curve.getPointAt(c.t);
+          const tan = c.flow.curve.getTangentAt(c.t);
+          if (c.dir < 0) tan.negate();
+          const nx = -tan.z, nz = tan.x;
+          c.x = pt.x + nx * c.laneOff;
+          c.z = pt.z + nz * c.laneOff;
+          c.y = TOP + 0.015;
+          c.rotY = Math.atan2(tan.x, tan.z);
+
+          if (c.pauseTimer <= 0 && !paused && !reducedMotion) {
+            const ph = time * 9 + c.phase;
+            swingL = Math.sin(ph) * 0.55;
+            swingR = -swingL;
+            armL = -Math.sin(ph) * 0.45;
+            armR = -armL;
+            bob = Math.abs(Math.sin(ph)) * 0.012;
+          }
+
+          c.hitMesh.position.set(c.x, c.y + 0.22 * distScale, c.z);
+          c.badge.visible = showCarry;
+          c.badge.position.set(c.x, c.y + (0.44 + bob) * distScale, c.z);
+          c.labelObj.position.set(c.x, c.y + (0.58 + bob) * distScale, c.z);
+          c.labelObj.visible = showWalkerTags;
+        } else {
+          // Teacher idle breathing & friendly subtle wave
+          const ph = reducedMotion ? 0 : (time * 2.4 + c.phase);
+          bob = Math.sin(ph) * 0.006;
+          armR = -0.35 + Math.sin(ph * 1.4) * 0.22;
+          armL = 0.15;
+        }
+
+        const sc = c.baseScale * distScale;
+        const cos = Math.cos(c.rotY), sin = Math.sin(c.rotY);
+        const setPart = (im, lx, ly, lz, rx, ry, rz, sx = 1, sy = 1, sz = 1) => {
+          _dum.position.set(
+            c.x + (lx * cos + lz * sin) * sc,
+            c.y + (ly + bob) * sc,
+            c.z + (-lx * sin + lz * cos) * sc
+          );
+          _dum.rotation.set(rx, c.rotY + ry, rz);
+          _dum.scale.set(sx * sc, sy * sc, sz * sc);
+          _dum.updateMatrix();
+          im.setMatrixAt(i, _dum.matrix);
+        };
+
+        // Ground fake shadow
+        _dum.position.set(c.x, c.y + 0.012, c.z);
+        _dum.rotation.set(0, 0, 0);
+        _dum.scale.set(sc, sc, sc);
+        _dum.updateMatrix();
+        imShd.setMatrixAt(i, _dum.matrix);
+
+        // Chibi ~0.35 total height (head 40%!)
+        setPart(imLegL, -0.028, 0.048, 0, swingL, 0, 0);
+        setPart(imLegR,  0.028, 0.048, 0, swingR, 0, 0);
+        setPart(imBody,  0,     0.145, 0, 0, 0, 0);
+        setPart(imArmL, -0.072, 0.155, 0, armL, 0, 0.15);
+        setPart(imArmR,  0.072, 0.155, 0, armR, 0, -0.15);
+        setPart(imHead,  0,     0.275, 0, 0, 0, 0);
+        setPart(imHair,  0,     0.285, -0.005, -0.12, 0, 0);
+        setPart(imEyeL, -0.026, 0.275, 0.069, 0, 0, 0);
+        setPart(imEyeR,  0.026, 0.275, 0.069, 0, 0, 0);
+
+        // Role accessory (Professor mortarboard/tablet, bike frame, suitcase, cap, trophy)
+        if (c.kind === 'teacher') {
+          setPart(imAcc, 0, 0.365, 0, 0, 0.4, 0, 1.35, 0.35, 1.35); // academic mortarboard cap!
+        } else if (c.role === 'sophomore') {
+          setPart(imAcc, 0, 0.06, 0.08, 0, 0, 0, 0.65, 1.1, 2.2); // miniature bike body
+        } else if (c.role === 'traveler') {
+          setPart(imAcc, 0.095, 0.08, -0.04, 0, 0, 0, 0.7, 1.4, 0.9); // rolling suitcase
+        } else if (c.role === 'freshman' || c.role === 'awardee') {
+          setPart(imAcc, 0, 0.355, 0.01, 0, 0, 0, 1.0, 0.42, 1.15); // yellow cap / crown
+        } else {
+          setPart(imAcc, 0, 0.15, -0.068, 0, 0, 0, 0.85, 1.2, 0.55); // student backpack
+        }
+      }
+
+      [imBody, imHead, imHair, imLegL, imLegR, imArmL, imArmR, imEyeL, imEyeR, imAcc, imShd].forEach(im => {
+        im.instanceMatrix.needsUpdate = true;
+      });
+    }
+
+    setProgress(80);
+
+    /* --- Offscreen 160x160 Thumbnail Renderer (for Item & Teacher cards) --- */
+    const thumbCache = new Map();
+    let thumbRenderer = null;
+    function renderThumbnail(cacheKey, buildFn) {
+      if (thumbCache.has(cacheKey)) return thumbCache.get(cacheKey);
+      try {
+        if (!thumbRenderer) {
+          thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+          thumbRenderer.setSize(160, 160);
+          thumbRenderer.outputColorSpace = THREE.SRGBColorSpace;
+          thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        }
+        const tScene = new THREE.Scene();
+        tScene.add(new THREE.HemisphereLight(0xfff8f2, 0x9c8976, 1.4));
+        const dl = new THREE.DirectionalLight(0xfff1de, 2.2);
+        dl.position.set(2.5, 4, 3);
+        tScene.add(dl);
+        const tCam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+        tCam.position.set(1.55, 1.45, 2.0);
+        tCam.lookAt(0, 0.36, 0);
+        buildFn(tScene, tCam);
+        thumbRenderer.render(tScene, tCam);
+        const url = thumbRenderer.domElement.toDataURL('image/png');
+        thumbCache.set(cacheKey, url);
+        return url;
+      } catch {
+        return '';
+      }
+    }
+
+    function getItemThumb(item, accentColor) {
+      return renderThumbnail(`item:${item.model}:${accentColor}`, (ts) => {
+        const k = new KitBuilder();
+        placeArchetype(k, item.model, [0, 0, 0], 1.0, 0.35, accentColor, null);
+        const sm = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 });
+        const gm = new THREE.MeshStandardMaterial({ color: 0xffe4a0, emissive: PAL.glow, emissiveIntensity: 0.4, roughness: 0.4 });
+        k.build(ts, baseGeos, sm, gm);
+      });
+    }
+
+    function getTeacherThumb(teacher) {
+      return renderThumbnail(`teacher:${teacher.id}`, (ts, tc) => {
+        tc.position.set(0.65, 0.58, 1.15);
+        tc.lookAt(0, 0.25, 0);
+        const mat = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.72 });
+        const grp = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.16, 6, 12), mat(teacher.shirt));
+        body.position.y = 0.18; grp.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 12), mat(0xf7d7c4));
+        head.position.y = 0.40; grp.add(head);
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), mat(teacher.hair));
+        hair.position.set(0, 0.42, -0.01); hair.rotation.x = -0.15; grp.add(hair);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.26), mat(PAL.ink));
+        cap.position.y = 0.56; cap.rotation.y = 0.35; grp.add(cap);
+        const tassel = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), mat(PAL.yellow));
+        tassel.position.set(0.13, 0.53, 0.09); grp.add(tassel);
+        for (const sx of [-0.048, 0.048]) {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), mat(PAL.ink));
+          eye.position.set(sx, 0.40, 0.132); grp.add(eye);
+        }
+        ts.add(grp);
+      });
+    }
+
+    /* --- Day/Night Interpolation & Highlighting --- */
+    let simMinutes = 600; // Start at 10:00
+    let lastQuantSunMin = -999;
+    let activeDaySlotIdx = -1;
+    const cTop = new THREE.Color(), cHor = new THREE.Color(), cSun = new THREE.Color();
+    const cHemiS = new THREE.Color(), cHemiG = new THREE.Color(), cWater = new THREE.Color();
+    const cA = new THREE.Color(), cB = new THREE.Color();
+    const cDeepBase = new THREE.Color(0x6fa9b8);
+
+    function applyDayNight(min) {
+      const m = ((min % 1440) + 1440) % 1440;
+      let k0 = DAY_KEYS[0], k1 = DAY_KEYS[1];
+      for (let i = 0; i < DAY_KEYS.length - 1; i++) {
+        if (m >= DAY_KEYS[i][0] && m <= DAY_KEYS[i + 1][0]) {
+          k0 = DAY_KEYS[i]; k1 = DAY_KEYS[i + 1]; break;
+        }
+      }
+      const span = Math.max(1, k1[0] - k0[0]);
+      const t = (m - k0[0]) / span;
+      const lerpCol = (out, h0, h1) => out.copy(cA.setHex(h0)).lerp(cB.setHex(h1), t);
+      const lerpNum = (a, b) => a + (b - a) * t;
+
+      lerpCol(cTop, k0[1], k1[1]);
+      lerpCol(cHor, k0[2], k1[2]);
+      lerpCol(cSun, k0[3], k1[3]);
+      const sunI = lerpNum(k0[4], k1[4]);
+      lerpCol(cHemiS, k0[5], k1[5]);
+      lerpCol(cHemiG, k0[6], k1[6]);
+      const hemiI = lerpNum(k0[7], k1[7]);
+      const night = lerpNum(k0[8], k1[8]);
+      lerpCol(cWater, k0[9], k1[9]);
+
+      skyUniforms.uTop.value.copy(cTop);
+      skyUniforms.uHorizon.value.copy(cHor);
+      skyUniforms.uSun.value.copy(cSun);
+      skyUniforms.uNight.value = night;
+      fog.color.copy(cHor);
+
+      hemiLight.color.copy(cHemiS);
+      hemiLight.groundColor.copy(cHemiG);
+      hemiLight.intensity = hemiI;
+
+      sunLight.color.copy(cSun);
+      sunLight.intensity = sunI;
+
+      waterUniforms.uShallow.value.copy(cWater);
+      waterUniforms.uDeep.value.copy(cWater).lerp(cDeepBase, 0.45).multiplyScalar(1 - night * 0.25);
+
+      // Night lights
+      glowMat.emissiveIntensity = night * 3.2;
+      stringLightMat.emissiveIntensity = night * 3.0;
+      poolMat.opacity = night * 0.42;
+      env.lhLamp.material.emissiveIntensity = 0.4 + night * 3.4;
+
+      // Distant mountain rings blend toward horizon
+      const mBase = cA.setHex(0x889999).lerp(cTop, 0.35);
+      for (const mr of env.mountainRings) {
+        mr.material.color.copy(mBase).lerp(cHor, mr.userData.blend);
+      }
+
+      // Quantized 10-min sun angle
+      const qMin = Math.floor(m / 10) * 10;
+      if (qMin !== lastQuantSunMin) {
+        lastQuantSunMin = qMin;
+        const st = THREE.MathUtils.clamp((qMin - 360) / 720, 0, 1);
+        const az = Math.PI * (0.15 + 0.7 * st);
+        const el = 0.35 + Math.sin(st * Math.PI) * 0.75;
+        const dir = new THREE.Vector3(
+          Math.cos(az) * Math.cos(el),
+          Math.sin(el),
+          0.55 * Math.cos(el) + 0.35
+        ).normalize();
+        skyUniforms.uSunDir.value.copy(dir);
+        sunLight.position.copy(cityCenter).addScaledVector(dir, 40);
+      }
+
+      // HUD clock text & dayCycle slot
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(Math.floor(m % 60)).padStart(2, '0');
+      document.getElementById('hud-time').textContent = `${hh}:${mm}`;
+
+      let slotIdx = DATA.dayCycle.findIndex(s => m >= s.start && m < s.end);
+      if (slotIdx < 0) slotIdx = 0;
+      if (slotIdx !== activeDaySlotIdx) {
+        activeDaySlotIdx = slotIdx;
+        const slot = DATA.dayCycle[slotIdx];
+        document.getElementById('hud-slot').textContent = tr(slot.name, slot.nameEn);
+        reapplyBuildingHighlights();
+      }
+    }
+
+    /* --- Building Highlighting (Selected Coral 22% / Active DayCycle Yellow 22%) --- */
+    const coralColor = new THREE.Color(PAL.coral);
+    const yellowColor = new THREE.Color(PAL.yellow);
+    const tmpCol = new THREE.Color();
+
+    const uiState = {
+      selected: null, // { type: 'island'|'item'|'teacher'|'flow', id }
+      showNames: false,
+      showCarry: true,
+      showFlows: false,
+      paused: false,
+      birdEye: false,
+      showLog: false,
+      sidebarTab: 'islands',
+      sidebarOpen: !isMobile(),
+      dirty: true
+    };
+
+    function reapplyBuildingHighlights() {
+      const slot = DATA.dayCycle[Math.max(0, activeDaySlotIdx)];
+      const activeSet = new Set(slot ? slot.active : []);
+      const sel = uiState.selected;
+
+      const dirtyMeshes = new Set();
+      for (const [tag, entries] of kit.tags.entries()) {
+        if (!tag.startsWith('item:')) continue;
+        const itemId = tag.slice(5);
+        const item = itemLookup.get(itemId);
+        const isSelected =
+          (sel?.type === 'item' && sel.id === itemId) ||
+          (sel?.type === 'island' && item && item.islandId === sel.id);
+        const isDayActive = activeSet.has(itemId);
+
+        for (const e of entries) {
+          tmpCol.copy(e.baseColor);
+          if (isDayActive) tmpCol.lerp(yellowColor, 0.22);
+          if (isSelected) tmpCol.lerp(coralColor, 0.22);
+          const im = kitMeshes.get(e.key);
+          if (im) {
+            im.setColorAt(e.idx, tmpCol);
+            dirtyMeshes.add(im);
+          }
+        }
+      }
+      for (const im of dirtyMeshes) {
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      }
+      uiState.dirty = true;
+    }
+
+    /* --- Item Numbered Pins + Coral Leader Lines --- */
+    const leaderMat = new THREE.LineBasicMaterial({ color: PAL.coral, depthTest: false, transparent: true, opacity: 0.9 });
+    function clearItemPins() {
+      for (const p of activeItemPins) {
+        itemPinGroup.remove(p.obj);
+        itemPinGroup.remove(p.line);
+        p.line.geometry.dispose();
+        if (p.el.parentNode) p.el.parentNode.removeChild(p.el);
+      }
+      activeItemPins = [];
+    }
+    const circledNums = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨'];
+    function showIslandPins(islandId, selectedItemId = null) {
+      clearItemPins();
+      const isl = islandMap.get(islandId);
+      if (!isl) return;
+      isl.items.forEach((item, idx) => {
+        const topY = TOP + item.scale * 0.95;
+        const pinY = topY + 0.42;
+        const el = document.createElement('div');
+        el.className = 'lbl-pin' + (item.id === selectedItemId ? ' selected' : '');
+        el.textContent = circledNums[idx] || String(idx + 1);
+        el.title = tr(item.name, item.nameEn);
+        el.addEventListener('pointerdown', (e) => e.stopPropagation());
+        el.addEventListener('click', (e) => { e.stopPropagation(); selectItem(item.id); });
+        const obj = new CSS2DObject(el);
+        obj.position.set(item.wx, pinY, item.wz);
+        itemPinGroup.add(obj);
+
+        const lGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(item.wx, topY, item.wz),
+          new THREE.Vector3(item.wx, pinY - 0.04, item.wz)
+        ]);
+        const line = new THREE.Line(lGeo, leaderMat);
+        line.renderOrder = 999;
+        itemPinGroup.add(line);
+        activeItemPins.push({ obj, el, line, itemId: item.id });
+      });
+    }
+
+    /* --- Camera Flight (800ms easeInOutCubic, cancelled on pointerdown) --- */
+    let flight = null;
+    function flyTo(targetVec, offsetVec, shiftForCard = true) {
+      const target = targetVec.clone();
+      const pos = target.clone().add(offsetVec);
+
+      // Desktop left card open -> shift target right by 1.5 along camera right vector
+      if (shiftForCard && !isMobile()) {
+        const fwd = new THREE.Vector3().subVectors(target, pos).normalize();
+        const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+        target.addScaledVector(right, -1.5);
+        pos.addScaledVector(right, -1.5);
+      }
+
+      if (reducedMotion) {
+        camera.position.copy(pos);
+        controls.target.copy(target);
+        controls.update();
+        flight = null;
+        uiState.dirty = true;
+        return;
+      }
+
+      flight = {
+        startTime: performance.now(),
+        duration: 800,
+        fromPos: camera.position.clone(),
+        toPos: pos,
+        fromTgt: controls.target.clone(),
+        toTgt: target
+      };
+      uiState.dirty = true;
+    }
+
+    function updateFlight(now) {
+      if (!flight) return;
+      const t = Math.min(1, (now - flight.startTime) / flight.duration);
+      const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      camera.position.lerpVectors(flight.fromPos, flight.toPos, ease);
+      controls.target.lerpVectors(flight.fromTgt, flight.toTgt, ease);
+      uiState.dirty = true;
+      if (t >= 1) flight = null;
+    }
+
+    /* --- Flow Visibility --- */
+    function updateFlowVisibility() {
+      const sel = uiState.selected;
+      let anyVisible = false;
+      for (const [fid, fv] of flowVisuals.entries()) {
+        let vis = uiState.showFlows;
+        if (!vis && sel) {
+          if (sel.type === 'flow' && sel.id === fid) vis = true;
+          else if (sel.type === 'island' && (fv.flow.from === sel.id || fv.flow.to === sel.id)) vis = true;
+          else if (sel.type === 'item') {
+            const it = itemLookup.get(sel.id);
+            if (it && (fv.flow.from === it.islandId || fv.flow.to === it.islandId)) vis = true;
+          } else if (sel.type === 'teacher') {
+            const te = teacherMap.get(sel.id);
+            if (te && (fv.flow.from === te.islandId || fv.flow.to === te.islandId)) vis = true;
+          }
+        }
+        fv.mesh.visible = vis;
+        if (vis) anyVisible = true;
+      }
+      document.getElementById('flow-legend').classList.toggle('show', anyVisible);
+      uiState.dirty = true;
+    }
+
+    /* --- Unified Selection Pipeline: Highlight -> Related Flows -> Fly -> Open Card --- */
+    const detailCard = document.getElementById('detail-card');
+    const cardEyebrow = document.getElementById('card-eyebrow');
+    const cardTitle = document.getElementById('card-title');
+    const cardBody = document.getElementById('card-body');
+
+    function updateLabelSelectionStyles() {
+      const sel = uiState.selected;
+      const selIslandId =
+        sel?.type === 'island' ? sel.id :
+        sel?.type === 'item' ? itemLookup.get(sel.id)?.islandId :
+        sel?.type === 'teacher' ? teacherMap.get(sel.id)?.islandId : null;
+
+      for (const [id, rec] of islandLabels.entries()) {
+        rec.el.classList.toggle('selected', selIslandId === id);
+        rec.el.classList.toggle('dimmed', Boolean(selIslandId && selIslandId !== id));
+      }
+      for (const rec of teacherLabels) {
+        rec.el.classList.toggle('selected', sel?.type === 'teacher' && sel.id === rec.entity.id);
+      }
+    }
+
+    function hideSpeech() {
+      speechObj.visible = false;
+    }
+
+    function clearSelection(returnToOverview = false) {
+      uiState.selected = null;
+      detailCard.classList.remove('open', 'expanded');
+      clearItemPins();
+      hideSpeech();
+      updateLabelSelectionStyles();
+      reapplyBuildingHighlights();
+      updateFlowVisibility();
+      if (returnToOverview) {
+        uiState.birdEye = false;
+        document.getElementById('tog-bird').classList.remove('active');
+        document.getElementById('tog-bird').setAttribute('aria-pressed', 'false');
+        const ov = getOverviewPose();
+        flyTo(ov.target, ov.pos.clone().sub(ov.target), false);
+      }
+    }
+
+    function openDetailCard(eyebrow, title, html) {
+      cardEyebrow.textContent = eyebrow;
+      cardTitle.textContent = title;
+      cardBody.innerHTML = html;
+      cardBody.scrollTop = 0;
+      detailCard.classList.add('open');
+      if (isMobile()) {
+        document.getElementById('sidebar').classList.add('closed');
+        document.getElementById('btn-sidebar').setAttribute('aria-pressed', 'false');
+        document.getElementById('btn-sidebar').classList.remove('active');
+      }
+    }
+
+    function extractNumericTiles(facts) {
+      const tiles = [];
+      for (const f of facts) {
+        const m = f.match(/(\d+(?:[.+~～-]\d+)?%?(?:\s*[大屆項名週萬小時倍分門組位人年個+]*)?)/);
+        if (m) {
+          const val = m[1].trim().slice(0, 8);
+          const lbl = f.replace(m[1], '').replace(/^[，、：:的與]+/, '').trim().slice(0, 16) || f.slice(0, 14);
+          tiles.push({ val, lbl });
+        }
+        if (tiles.length >= 3) break;
+      }
+      return tiles;
+    }
+
+    function selectIsland(id) {
+      const isl = islandMap.get(id);
+      if (!isl) return;
+      uiState.selected = { type: 'island', id };
+      hideSpeech();
+      reapplyBuildingHighlights();
+      updateLabelSelectionStyles();
+      updateFlowVisibility();
+      showIslandPins(id);
+      flyTo(new THREE.Vector3(isl.wx, TOP, isl.wz), new THREE.Vector3(2.75, 5.3, 6.2), true);
+
+      const teachersHere = DATA.teachers.filter(t => t.islandId === id);
+      const flowsHere = DATA.flows.filter(f => f.from === id || f.to === id);
+
+      const html = `
+        <p>${tr(isl.summary, isl.summaryEn)}</p>
+        ${teachersHere.length ? `
+          <div class="section-title"><span class="eyebrow">${tr('駐島專任師資（點選聽自介）', 'FACULTY ON THIS ISLAND')}</span></div>
+          <div class="chips-wrap">
+            ${teachersHere.map(t => `<span class="chip coral" data-sel-teacher="${t.id}">🎓 ${t.name} ${tr(t.title, t.titleEn)}</span>`).join('')}
+          </div>
+        ` : ''}
+        <div class="section-title"><span class="eyebrow">${tr('島上特色細項', 'PROGRAM HIGHLIGHTS')} (${isl.items.length})</span></div>
+        <div>
+          ${isl.items.map((it, idx) => `
+            <button class="item-mini-btn" data-sel-item="${it.id}">
+              <span class="item-num">${idx + 1}</span>
+              <span>${tr(it.name, it.nameEn)}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${flowsHere.length ? `
+          <div class="section-title"><span class="eyebrow">${tr('島民協作路線', 'STUDENT FLOWS')}</span></div>
+          <div class="chips-wrap">
+            ${flowsHere.map(f => `<span class="chip" data-sel-flow="${f.id}">〰️ ${tr(f.name, f.nameEn)}</span>`).join('')}
+          </div>
+        ` : ''}
+      `;
+      openDetailCard(`ISLAND ${isl.code} · ${isl.icon}`, `${tr(isl.name, isl.nameEn)}`, html);
+      bindCardInteractions();
+    }
+
+    function selectItem(id) {
+      const item = itemLookup.get(id);
+      if (!item) return;
+      const isl = islandMap.get(item.islandId);
+      uiState.selected = { type: 'item', id };
+      hideSpeech();
+      reapplyBuildingHighlights();
+      updateLabelSelectionStyles();
+      updateFlowVisibility();
+      showIslandPins(item.islandId, id);
+      flyTo(new THREE.Vector3(item.wx, TOP + 0.3, item.wz), new THREE.Vector3(1.6, 2.5, 3.2), true);
+
+      const thumbUrl = getItemThumb(item, isl.color);
+      const tiles = extractNumericTiles(item.facts);
+      const stages = [
+        tr('第 1 年・探索打底', 'Year 1 · Basics'),
+        tr('2–3 年・專題實作', 'Yr 2-3 · Projects'),
+        tr('4 年＋・實習深造', 'Yr 4+ · Practice')
+      ];
+
+      const html = `
+        <div class="thumb-row">
+          <div class="thumb-box">${thumbUrl ? `<img src="${thumbUrl}" alt="${item.name}" />` : isl.icon}</div>
+          <div>
+            <span class="chip" data-sel-island="${isl.id}" style="margin-bottom:8px;">← ${isl.code} ${tr(isl.name, isl.nameEn)}</span>
+            <p style="margin:0;font-size:13px;">${item.desc}</p>
+          </div>
+        </div>
+        ${tiles.length ? `
+          <div class="kpi-grid">
+            ${tiles.map(t => `<div class="kpi-tile"><div class="val">${t.val}</div><div class="lbl">${t.lbl}</div></div>`).join('')}
+          </div>
+        ` : ''}
+        <div class="section-title"><span class="eyebrow">${tr('重點事實', 'KEY FACTS')}</span></div>
+        <ul class="fact-list">
+          ${item.facts.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+        <div class="section-title"><span class="eyebrow">${tr('學習歷程階段', 'LEARNING TIMELINE')}</span></div>
+        <div class="timeline">
+          ${stages.map((s, i) => `<div class="tl-step ${i === item.stage ? 'on' : ''}">${s}</div>`).join('')}
+        </div>
+      `;
+      openDetailCard(`${isl.code} ${tr(isl.name, isl.nameEn)} · #${item.index}`, tr(item.name, item.nameEn), html);
+      bindCardInteractions();
+    }
+
+    function selectTeacher(id) {
+      const ent = teacherMap.get(id);
+      if (!ent) return;
+      const t = ent.data;
+      const isl = islandMap.get(t.islandId);
+      uiState.selected = { type: 'teacher', id };
+      reapplyBuildingHighlights();
+      updateLabelSelectionStyles();
+      updateFlowVisibility();
+      showIslandPins(t.islandId);
+      flyTo(new THREE.Vector3(ent.x, TOP + 0.35, ent.z), new THREE.Vector3(1.5, 2.3, 2.9), true);
+
+      // Show 3D floating self-intro speech bubble above professor!
+      speechEl.textContent = `「${tr(t.intro, t.introEn).slice(0, 48)}…」`;
+      speechObj.visible = true;
+      speechObj.position.set(ent.x, TOP + 0.92, ent.z);
+
+      const thumbUrl = getTeacherThumb(t);
+      const html = `
+        <div class="thumb-row">
+          <div class="thumb-box">${thumbUrl ? `<img src="${thumbUrl}" alt="${t.name}" />` : '🎓'}</div>
+          <div>
+            <span class="chip coral" style="margin-bottom:6px;">🎓 ${tr(t.title, t.titleEn)}</span>
+            <div style="font-size:12px;color:var(--ink-soft);line-height:1.45;">${t.edu}</div>
+            <span class="chip" data-sel-island="${isl.id}" style="margin-top:6px;">📍 ${isl.code} ${tr(isl.name, isl.nameEn)}</span>
+          </div>
+        </div>
+        <div class="section-title"><span class="eyebrow">${tr('老師親自介紹專業', 'PROFESSOR SELF-INTRODUCTION')}</span></div>
+        <div class="teacher-speech">${tr(t.intro, t.introEn)}</div>
+        <div class="section-title"><span class="eyebrow">${tr('研究專長領域', 'RESEARCH SPECIALTIES')}</span></div>
+        <div class="chips-wrap">
+          ${t.specialties.map(s => `<span class="chip">${s}</span>`).join('')}
+        </div>
+        <div style="margin-top:14px;">
+          <a href="https://aita.fcu.edu.tw/teachers/" target="_blank" rel="noopener" class="chip coral" style="text-decoration:none;">🔗 ${tr('前往逢甲 AI 學程師資頁', 'View Official FCU AITA Profile')} ↗</a>
+        </div>
+      `;
+      openDetailCard(`FACULTY · ${tr(t.title, t.titleEn)}`, `${t.name} ${tr('老師', '')}`, html);
+      bindCardInteractions();
+    }
+
+    function selectFlow(id) {
+      const fv = flowVisuals.get(id);
+      if (!fv) return;
+      const fl = fv.flow;
+      const fromIsl = islandMap.get(fl.from);
+      const toIsl = islandMap.get(fl.to);
+      uiState.selected = { type: 'flow', id };
+      hideSpeech();
+      clearItemPins();
+      reapplyBuildingHighlights();
+      updateLabelSelectionStyles();
+      updateFlowVisibility();
+
+      const mid = fl.curve.getPointAt(0.5);
+      flyTo(new THREE.Vector3(mid.x, TOP, mid.z), new THREE.Vector3(2.8, 5.4, 6.4), true);
+
+      const levelLabels = {
+        official: tr('正式核心課綱／實習（實線）', 'Official Curriculum (Solid)'),
+        thematic: tr('跨域專題／競賽社團（虛線）', 'Interdisciplinary (Dashed)'),
+        pending: tr('校園生活／休閒交流（點線）', 'Campus Life (Dotted)')
+      };
+
+      const html = `
+        <div class="chips-wrap" style="margin-bottom:12px;">
+          <span class="chip" data-sel-island="${fromIsl.id}">${fromIsl.code} ${tr(fromIsl.name, fromIsl.nameEn)}</span>
+          <span style="align-self:center;font-weight:800;color:var(--coral);">⇄</span>
+          <span class="chip" data-sel-island="${toIsl.id}">${toIsl.code} ${tr(toIsl.name, toIsl.nameEn)}</span>
+        </div>
+        <p>${fl.desc}</p>
+        <div class="kpi-grid">
+          <div class="kpi-tile"><div class="val">${fl.count}</div><div class="lbl">${tr('活躍島民數', 'Active Students')}</div></div>
+          <div class="kpi-tile"><div class="val" style="font-size:15px;font-style:normal;">${fl.grade}</div><div class="lbl">${tr('年級角色', 'Cohort')}</div></div>
+          <div class="kpi-tile"><div class="val" style="font-size:14px;font-style:normal;">${tr(fl.carryLabel, fl.carryLabelEn).slice(0,6)}</div><div class="lbl">${tr('隨身攜帶', 'Carrying')}</div></div>
+        </div>
+        <div class="section-title"><span class="eyebrow">${tr('協作等級與活動', 'FLOW TYPE & ACTIVITY')}</span></div>
+        <ul class="fact-list">
+          <li><strong>${tr('協作樣式', 'Type')}：</strong>${levelLabels[fl.level]}</li>
+          <li><strong>${tr('日常行動', 'Activity')}：</strong>${tr(fl.activity, fl.activityEn)}</li>
+          <li><strong>${tr('攜帶物品', 'Item')}：</strong>${tr(fl.carryLabel, fl.carryLabelEn)}</li>
+        </ul>
+      `;
+      openDetailCard(`STUDENT FLOW · ${fl.grade}`, tr(fl.name, fl.nameEn), html);
+      bindCardInteractions();
+    }
+
+    function selectWalker(w) {
+      selectFlow(w.flow.id);
+      flyTo(new THREE.Vector3(w.x, TOP + 0.2, w.z), new THREE.Vector3(1.6, 2.5, 3.2), true);
+    }
+
+    function bindCardInteractions() {
+      cardBody.querySelectorAll('[data-sel-island]').forEach(el => {
+        el.addEventListener('click', () => selectIsland(el.dataset.selIsland));
+      });
+      cardBody.querySelectorAll('[data-sel-item]').forEach(el => {
+        el.addEventListener('click', () => selectItem(el.dataset.selItem));
+      });
+      cardBody.querySelectorAll('[data-sel-teacher]').forEach(el => {
+        el.addEventListener('click', () => selectTeacher(el.dataset.selTeacher));
+      });
+      cardBody.querySelectorAll('[data-sel-flow]').forEach(el => {
+        el.addEventListener('click', () => selectFlow(el.dataset.selFlow));
+      });
+    }
+
+    /* --- City Live Log --- */
+    const cityLogs = [];
+    const logEntriesEl = document.getElementById('log-entries');
+    const logFilterEl = document.getElementById('log-filter');
+    for (const fl of DATA.flows) {
+      const opt = document.createElement('option');
+      opt.value = fl.id;
+      opt.textContent = `${fl.grade}：${fl.name}`;
+      logFilterEl.appendChild(opt);
+    }
+    logFilterEl.addEventListener('change', renderCityLog);
+
+    function pushCityLog(type, flow, text) {
+      const hh = String(Math.floor((simMinutes % 1440) / 60)).padStart(2, '0');
+      const mm = String(Math.floor(simMinutes % 60)).padStart(2, '0');
+      cityLogs.unshift({ type, flowId: flow.id, time: `${hh}:${mm}`, text });
+      if (cityLogs.length > 40) cityLogs.pop();
+      if (uiState.showLog) renderCityLog();
+    }
+    function renderCityLog() {
+      const filt = logFilterEl.value;
+      const list = filt === 'all' ? cityLogs : cityLogs.filter(e => e.flowId === filt);
+      logEntriesEl.innerHTML = list.slice(0, 18).map(e => `
+        <div class="log-entry" data-flow="${e.flowId}">
+          <div class="log-meta">[${e.time}] ${e.type.toUpperCase()}</div>
+          <div>${e.text}</div>
+        </div>
+      `).join('') || `<div style="font-size:12px;color:var(--ink-soft);padding:10px;">${tr('尚無篩選動態，等待島民抵達下一站…', 'Waiting for next campus event...')}</div>`;
+      logEntriesEl.querySelectorAll('.log-entry').forEach(el => {
+        el.addEventListener('click', () => selectFlow(el.dataset.flow));
+      });
+    }
+    // Seed initial 4 log events so log panel isn't empty on open
+    pushCityLog('depart', DATA.flows[0], '大一新生 從「基礎數理」出發，帶著 Python 課本與筆記 前往「創能核心」');
+    pushCityLog('handoff', DATA.flows[2], '大三專題生 抵達「智慧醫療」交接 毫米波雷達與模型');
+    pushCityLog('arrive', DATA.flows[3], '競賽獲獎隊 抵達「專題競賽」舞台，高舉 第一名冠軍獎盃 🏆');
+    pushCityLog('depart', DATA.flows[6], '碩士研究生 從「碩士治理」出發，帶著 SCI 論文與治理報告 前往「智慧城市」');
+
+    /* --- Right Sidebar Rendering (Islands / Teachers / Flows + Search) --- */
+    const sbList = document.getElementById('sb-list');
+    const sbSearch = document.getElementById('sb-search');
+
+    function renderSidebar() {
+      const q = (sbSearch.value || '').trim().toLowerCase();
+      if (uiState.sidebarTab === 'islands') {
+        const blocks = DATA.islands.map(isl => {
+          const matchIsl = `${isl.code} ${isl.name} ${isl.nameEn} ${isl.summary}`.toLowerCase().includes(q);
+          const matchedItems = isl.items.filter(it => !q || matchIsl || `${it.name} ${it.nameEn} ${it.desc}`.toLowerCase().includes(q));
+          if (q && !matchIsl && matchedItems.length === 0) return '';
+          return `
+            <details class="sb-island" ${q ? 'open' : ''}>
+              <summary>
+                <span style="display:flex;align-items:center;gap:8px;">
+                  <span class="sb-dot" style="background:${isl.color}"></span>
+                  <span>${isl.code} ${tr(isl.name, isl.nameEn)}</span>
+                </span>
+                <span class="chip" data-jump-island="${isl.id}" style="min-height:26px;font-size:11px;padding:2px 8px;">${tr('前往', 'Go')}</span>
+              </summary>
+              <div class="sb-island-body">
+                ${matchedItems.map((it) => `
+                  <button class="item-mini-btn" data-jump-item="${it.id}">
+                    <span class="item-num">${it.index}</span>
+                    <span>${tr(it.name, it.nameEn)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </details>
+          `;
+        }).filter(Boolean);
+        sbList.innerHTML = blocks.join('') || `<p style="font-size:13px;color:var(--ink-soft);padding:10px;">${tr('找不到符合的島嶼或項目', 'No matching results')}</p>`;
+      } else if (uiState.sidebarTab === 'teachers') {
+        const list = DATA.teachers.filter(t => !q || `${t.name} ${t.title} ${t.specialties.join(' ')} ${t.intro}`.toLowerCase().includes(q));
+        sbList.innerHTML = list.map(t => {
+          const isl = islandMap.get(t.islandId);
+          return `
+            <button class="item-mini-btn" data-jump-teacher="${t.id}" style="flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                <strong>🎓 ${t.name} <span style="font-size:11.5px;color:var(--coral-deep);">${tr(t.title, t.titleEn)}</span></strong>
+                <span style="font-size:11px;color:var(--ink-soft);">${isl.code} ${tr(isl.name, isl.nameEn)}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--ink-soft);font-weight:500;">${t.specialties.slice(0, 3).join(' · ')}</div>
+            </button>
+          `;
+        }).join('') || `<p style="font-size:13px;color:var(--ink-soft);padding:10px;">${tr('找不到符合的老師', 'No matching faculty')}</p>`;
+      } else {
+        const list = DATA.flows.filter(f => !q || `${f.name} ${f.nameEn} ${f.grade} ${f.carryLabel} ${f.desc}`.toLowerCase().includes(q));
+        sbList.innerHTML = list.map(f => {
+          const a = islandMap.get(f.from), b = islandMap.get(f.to);
+          return `
+            <button class="item-mini-btn" data-jump-flow="${f.id}" style="flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;">
+              <strong>〰️ ${tr(f.name, f.nameEn)}</strong>
+              <div style="font-size:11.5px;color:var(--ink-soft);font-weight:500;">${a.code}${tr(a.name, a.nameEn)} ⇄ ${b.code}${tr(b.name, b.nameEn)} · ${f.count}${tr('位島民', ' students')}</div>
+            </button>
+          `;
+        }).join('') || `<p style="font-size:13px;color:var(--ink-soft);padding:10px;">${tr('找不到符合的協作線', 'No matching flows')}</p>`;
+      }
+
+      sbList.querySelectorAll('[data-jump-island]').forEach(el => {
+        el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); selectIsland(el.dataset.jumpIsland); });
+      });
+      sbList.querySelectorAll('[data-jump-item]').forEach(el => {
+        el.addEventListener('click', () => selectItem(el.dataset.jumpItem));
+      });
+      sbList.querySelectorAll('[data-jump-teacher]').forEach(el => {
+        el.addEventListener('click', () => selectTeacher(el.dataset.jumpTeacher));
+      });
+      sbList.querySelectorAll('[data-jump-flow]').forEach(el => {
+        el.addEventListener('click', () => selectFlow(el.dataset.jumpFlow));
+      });
+    }
+
+    refreshUI = () => {
+      // Refresh island & teacher labels on language switch
+      for (const [, rec] of islandLabels.entries()) {
+        rec.el.innerHTML = `<span class="num">${rec.island.code}</span><span class="txt">${tr(rec.island.name, rec.island.nameEn)}</span>`;
+      }
+      for (const rec of teacherLabels) {
+        const t = rec.entity.data;
+        rec.el.innerHTML = `<span class="role-dot">🎓</span><span class="t-name">${t.name}</span><span class="t-title">${tr(t.title, t.titleEn)}</span>`;
+      }
+      renderSidebar();
+      if (activeDaySlotIdx >= 0) {
+        const s = DATA.dayCycle[activeDaySlotIdx];
+        document.getElementById('hud-slot').textContent = tr(s.name, s.nameEn);
+      }
+    };
+
+    /* --- Pointer / Touch Interaction (Mobile 1-Finger Pan, 2-Finger Rotate!) --- */
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let downX = 0, downY = 0, activePointers = new Set();
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      activePointers.add(e.pointerId);
+      // Dynamic touch vs mouse pan:
+      // Desktop mouse -> enablePan = false (spec); Touch screen -> enablePan = true (1-finger pan, 2-finger dolly+rotate!)
+      controls.enablePan = (e.pointerType === 'touch');
+      flight = null; // User immediately cancels any camera flight on pointerdown
+      uiState.dirty = true;
+      if (activePointers.size === 1) {
+        downX = e.clientX; downY = e.clientY;
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const wasSingle = activePointers.size === 1;
+      activePointers.delete(e.pointerId);
+      if (!wasSingle) return;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (dist > 6) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      // Priority: Teacher -> Item -> Walker -> Visible Flow -> Island
+      const tHits = raycaster.intersectObjects(teacherHitMeshes, false);
+      if (tHits.length) { selectTeacher(tHits[0].object.userData.id); return; }
+
+      const iHits = raycaster.intersectObjects(itemHitMeshes, false);
+      if (iHits.length) { selectItem(iHits[0].object.userData.id); return; }
+
+      const wHits = raycaster.intersectObjects(walkerHitMeshes, false);
+      if (wHits.length) {
+        const wid = wHits[0].object.userData.id;
+        const w = citizens.find(c => c.id === wid);
+        if (w) { selectWalker(w); return; }
+      }
+
+      const visFlows = [...flowVisuals.values()].filter(v => v.mesh.visible).map(v => v.mesh);
+      if (visFlows.length) {
+        const fHits = raycaster.intersectObjects(visFlows, false);
+        if (fHits.length) { selectFlow(fHits[0].object.userData.id); return; }
+      }
+
+      const islHits = raycaster.intersectObjects(islandHitMeshes, false);
+      if (islHits.length) { selectIsland(islHits[0].object.userData.id); return; }
+    });
+
+    renderer.domElement.addEventListener('pointercancel', (e) => activePointers.delete(e.pointerId));
+    controls.addEventListener('change', () => {
+      // Keep touch-panned target cleanly bounded inside the island archipelago
+      controls.target.x = THREE.MathUtils.clamp(controls.target.x, cityCenter.x - 12, cityCenter.x + 12);
+      controls.target.z = THREE.MathUtils.clamp(controls.target.z, cityCenter.z - 12, cityCenter.z + 12);
+      controls.target.y = TOP;
+      uiState.dirty = true;
+    });
+
+    /* --- UI Controls Wiring --- */
+    const sidebarEl = document.getElementById('sidebar');
+    if (isMobile()) {
+      sidebarEl.classList.add('closed');
+      document.getElementById('btn-sidebar').setAttribute('aria-pressed', 'false');
+    } else {
+      document.getElementById('btn-sidebar').classList.add('active');
+    }
+
+    document.getElementById('btn-overview').addEventListener('click', () => clearSelection(true));
+    document.getElementById('btn-sidebar').addEventListener('click', () => {
+      const closed = sidebarEl.classList.toggle('closed');
+      const btn = document.getElementById('btn-sidebar');
+      btn.setAttribute('aria-pressed', String(!closed));
+      btn.classList.toggle('active', !closed);
+      if (!closed && isMobile()) detailCard.classList.remove('open');
+    });
+    document.getElementById('card-close').addEventListener('click', () => clearSelection(false));
+
+    document.getElementById('btn-lang').addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      applyLanguage();
+    });
+
+    // Sidebar Tabs
+    const tabMap = { 'tab-islands': 'islands', 'tab-teachers': 'teachers', 'tab-flows': 'flows' };
+    Object.entries(tabMap).forEach(([btnId, tabName]) => {
+      document.getElementById(btnId).addEventListener('click', () => {
+        uiState.sidebarTab = tabName;
+        Object.keys(tabMap).forEach(k => document.getElementById(k).classList.toggle('active', k === btnId));
+        renderSidebar();
+      });
+    });
+    sbSearch.addEventListener('input', renderSidebar);
+
+    // Time Jump Buttons
+    document.querySelectorAll('.hud-time-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        simMinutes = Number(btn.dataset.jump);
+        applyDayNight(simMinutes);
+        document.querySelectorAll('.hud-time-btn').forEach(b => b.classList.toggle('active', b === btn));
+        uiState.dirty = true;
+      });
+    });
+
+    // 6 HUD Toggles
+    function wireToggle(id, prop, cb) {
+      const el = document.getElementById(id);
+      el.addEventListener('click', () => {
+        uiState[prop] = !uiState[prop];
+        el.classList.toggle('active', uiState[prop]);
+        el.setAttribute('aria-pressed', String(uiState[prop]));
+        if (cb) cb(uiState[prop]);
+        uiState.dirty = true;
+      });
+    }
+    wireToggle('tog-names', 'showNames');
+    wireToggle('tog-carry', 'showCarry');
+    wireToggle('tog-flows', 'showFlows', updateFlowVisibility);
+    wireToggle('tog-pause', 'paused');
+    wireToggle('tog-bird', 'birdEye', (on) => {
+      if (on) {
+        flyTo(controls.target.clone(), new THREE.Vector3(0.01, 42, 6), false);
+      } else {
+        const ov = getOverviewPose();
+        flyTo(ov.target, ov.pos.clone().sub(ov.target), false);
+      }
+    });
+    wireToggle('tog-log', 'showLog', (on) => {
+      document.getElementById('city-log').classList.toggle('open', on);
+      if (on) renderCityLog();
+    });
+
+    // Mobile HUD Drawer
+    document.getElementById('mobile-hud-btn').addEventListener('click', () => {
+      const bar = document.getElementById('hud-bar');
+      const open = bar.classList.toggle('mobile-open');
+      document.getElementById('mobile-hud-btn').classList.toggle('active', open);
+    });
+
+    // Mobile Bottom Sheet Drag Handles
+    document.querySelectorAll('.sheet-handle').forEach(handle => {
+      const sheet = document.getElementById(handle.dataset.sheet);
+      let startY = 0;
+      handle.addEventListener('click', () => sheet.classList.toggle('expanded'));
+      handle.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+      handle.addEventListener('touchend', (e) => {
+        const dy = e.changedTouches[0].clientY - startY;
+        if (dy < -40) sheet.classList.add('expanded');
+        else if (dy > 40) {
+          if (sheet.classList.contains('expanded')) sheet.classList.remove('expanded');
+          else if (sheet.id === 'detail-card') clearSelection(false);
+          else {
+            sheet.classList.add('closed');
+            document.getElementById('btn-sidebar').classList.remove('active');
+            document.getElementById('btn-sidebar').setAttribute('aria-pressed', 'false');
+          }
+        }
+      }, { passive: true });
+    });
+
+    // Help Modal & Visitor Analytics Modal
+    const helpModal = document.getElementById('help-modal');
+    const analyticsModal = document.getElementById('analytics-modal');
+
+    const closeHelp = () => {
+      helpModal.classList.remove('open');
+      safeStorageSet('aita_help_seen', '1');
+    };
+    document.getElementById('btn-help').addEventListener('click', () => helpModal.classList.add('open'));
+    document.getElementById('help-close').addEventListener('click', closeHelp);
+    document.getElementById('help-ok').addEventListener('click', closeHelp);
+    helpModal.addEventListener('click', (e) => { if (e.target === helpModal) closeHelp(); });
+
+    // Open Analytics Modal from the button inside Help Modal!
+    document.getElementById('btn-open-analytics').addEventListener('click', () => {
+      helpModal.classList.remove('open');
+      analyticsModal.classList.add('open');
+      loadAndRenderAnalytics();
+    });
+    document.getElementById('analytics-refresh').addEventListener('click', loadAndRenderAnalytics);
+    document.getElementById('analytics-back').addEventListener('click', () => {
+      analyticsModal.classList.remove('open');
+      helpModal.classList.add('open');
+    });
+    const closeAnalytics = () => analyticsModal.classList.remove('open');
+    document.getElementById('analytics-close').addEventListener('click', closeAnalytics);
+    document.getElementById('analytics-done').addEventListener('click', closeAnalytics);
+    analyticsModal.addEventListener('click', (e) => { if (e.target === analyticsModal) closeAnalytics(); });
+
+    // First-visit onboarding guide (remembered via localStorage)
+    if (!safeStorageGet('aita_help_seen', null)) {
+      setTimeout(() => helpModal.classList.add('open'), 450);
+    }
+
+    // Keyboard: Arrow keys orbit camera, Esc closes card/modals
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (e.key === 'Escape') {
+        if (analyticsModal.classList.contains('open')) closeAnalytics();
+        else if (helpModal.classList.contains('open')) closeHelp();
+        else clearSelection(false);
+      } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        flight = null;
+        const offset = camera.position.clone().sub(controls.target);
+        const sph = new THREE.Spherical().setFromVector3(offset);
+        if (e.key === 'ArrowLeft') sph.theta += 0.12;
+        if (e.key === 'ArrowRight') sph.theta -= 0.12;
+        if (e.key === 'ArrowUp') sph.phi = Math.max(controls.minPolarAngle, sph.phi - 0.08);
+        if (e.key === 'ArrowDown') sph.phi = Math.min(controls.maxPolarAngle, sph.phi + 0.08);
+        offset.setFromSpherical(sph);
+        camera.position.copy(controls.target).add(offset);
+        controls.update();
+        uiState.dirty = true;
+      }
+    });
+
+    // prefers-reduced-motion live change listener
+    reducedMotionMQ.addEventListener('change', (e) => {
+      reducedMotion = e.matches;
+      for (const fv of flowVisuals.values()) {
+        fv.mat.uniforms.uStatic.value = reducedMotion ? 1.0 : 0.0;
+      }
+      uiState.dirty = true;
+    });
+
+    // ResizeObserver
+    const ro = new ResizeObserver(() => {
+      const w = stage.clientWidth || window.innerWidth;
+      const h = stage.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      updatePixelRatio();
+      renderer.setSize(w, h);
+      labelRenderer.setSize(w, h);
+      uiState.dirty = true;
+    });
+    ro.observe(stage);
+
+    /* --- Label Collision Avoidance with 8px Hysteresis --- */
+    function resolveLabelCollisions() {
+      const uiRects = [];
+      for (const id of ['top-left', 'detail-card', 'sidebar', 'hud-bar', 'city-log']) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (id === 'detail-card' && !el.classList.contains('open')) continue;
+        if (id === 'sidebar' && el.classList.contains('closed')) continue;
+        if (id === 'city-log' && !el.classList.contains('open')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) uiRects.push(r);
+      }
+
+      const placed = [...uiRects];
+      const overlaps = (a, b, pad = 0) =>
+        !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+
+      // Process Island pills first, then Teacher nameplates (teacher nameplates stay visible unless heavily blocked!)
+      const checkGroup = (items, allowHide) => {
+        for (const rec of items) {
+          const el = rec.el;
+          const isSelected = el.classList.contains('selected');
+          if (isSelected) {
+            el.style.visibility = 'visible';
+            el.classList.remove('compact');
+            rec.hiddenByCollision = false;
+            rec.compactByCollision = false;
+            placed.push(el.getBoundingClientRect());
+            continue;
+          }
+          el.style.visibility = 'visible';
+          el.classList.remove('compact');
+          const rFull = el.getBoundingClientRect();
+          const padCompact = rec.compactByCollision ? -8 : 0; // 8px hysteresis!
+          let hit = placed.some(b => overlaps(rFull, b, padCompact));
+          if (hit) {
+            el.classList.add('compact');
+            rec.compactByCollision = true;
+            const rComp = el.getBoundingClientRect();
+            const padHide = rec.hiddenByCollision ? -8 : 0;
+            const hit2 = allowHide && placed.some(b => overlaps(rComp, b, padHide));
+            if (hit2) {
+              el.style.visibility = 'hidden';
+              rec.hiddenByCollision = true;
+            } else {
+              rec.hiddenByCollision = false;
+              placed.push(rComp);
+            }
+          } else {
+            rec.compactByCollision = false;
+            rec.hiddenByCollision = false;
+            placed.push(rFull);
+          }
+        }
+      };
+
+      checkGroup([...islandLabels.values()], true);
+      // Teacher nameplates: shrink to name-only first if overlapping, only hide if directly behind an open UI panel
+      for (const rec of teacherLabels) {
+        const el = rec.el;
+        const isSelected = el.classList.contains('selected');
+        if (isSelected) {
+          el.style.visibility = 'visible';
+          el.classList.remove('compact');
+          continue;
+        }
+        el.style.visibility = 'visible';
+        el.classList.remove('compact');
+        const rFull = el.getBoundingClientRect();
+        const hitUI = uiRects.some(b => overlaps(rFull, b, rec.hiddenByCollision ? -8 : 0));
+        if (hitUI) {
+          el.style.visibility = 'hidden';
+          rec.hiddenByCollision = true;
+        } else {
+          rec.hiddenByCollision = false;
+          const hitOther = placed.some(b => overlaps(rFull, b, rec.compactByCollision ? -8 : 0));
+          if (hitOther) {
+            el.classList.add('compact');
+            rec.compactByCollision = true;
+          } else {
+            rec.compactByCollision = false;
+          }
+          placed.push(el.getBoundingClientRect());
+        }
+      }
+    }
+
+    /* --- Initial Sync & Animation Loop (Dirty-flag + dt <= 0.08 + LOD) --- */
+    applyLanguage();
+    renderSidebar();
+    applyDayNight(simMinutes);
+    updateChibis(0, 0, camera.position.distanceTo(controls.target), false);
+    updateFlowVisibility();
+    initAnalytics();
+
+    setProgress(100);
+    setTimeout(() => loadEl.classList.add('hidden'), 260);
+
+    let lastTime = performance.now();
+    let elapsed = 0;
+    let collisionFrame = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.08, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const animating = !uiState.paused && !reducedMotion;
+      if (animating) {
+        elapsed += dt;
+        simMinutes = (simMinutes + dt * 10) % 1440; // 10 min/sec -> 144s/day
+        applyDayNight(simMinutes);
+        waterUniforms.uTime.value = elapsed;
+        for (const u of flowShaderTimeUniforms) u.value = elapsed;
+
+        // Drift clouds along +x and wrap
+        for (const cg of env.clouds) {
+          cg.position.x += cg.userData.speed * dt;
+          if (cg.position.x > 65) cg.position.x = -65;
+        }
+        // Bob sailboats gently
+        for (const b of env.boats) {
+          b.rotation.z = Math.sin(elapsed * 1.4 + b.userData.phase) * 0.06;
+        }
+        uiState.dirty = true;
+      }
+
+      updateFlight(now);
+      const controlsMoved = controls.update();
+      if (controlsMoved) uiState.dirty = true;
+
+      const camDist = camera.position.distanceTo(controls.target);
+
+      // Small-prop LOD (hide when camera distance >= 26)
+      const showSmallProps = camDist < 26;
+      for (const lm of lodMeshes) lm.visible = showSmallProps;
+
+      if (animating || uiState.dirty) {
+        updateChibis(elapsed, animating ? dt : 0, camDist, !animating);
+        renderer.render(scene, camera);
+        labelRenderer.render(scene, camera);
+        if ((collisionFrame++ % 3) === 0) resolveLabelCollisions();
+        uiState.dirty = false;
+      }
+    }
+    requestAnimationFrame(animate);
+
+  } catch (err) {
+    console.error('FCU AI Island init failed:', err);
+    loadErr.style.display = 'block';
+    loadErr.innerHTML = `
+      <strong>無法初始化 3D 場景</strong><br/>
+      可能因瀏覽器未啟用 WebGL 或無法連線至 Three.js CDN。<br/>
+      <code style="font-size:11px;word-break:break-all;">${String(err && err.message ? err.message : err)}</code>
+    `;
+  }
+}
+
+main();
+</script>
+</body>
+</html>
