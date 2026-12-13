@@ -1,0 +1,6 @@
+{
+  "name": "aita-islands",
+  "private": true,
+  "type": "module",
+  "description": "AI 學程島：逢甲大學人工智慧技術與應用學士學位學程 3D 互動網站（Vercel 靜態頁 + Serverless API）"
+}
